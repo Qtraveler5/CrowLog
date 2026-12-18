@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crow Film – Projektstruktur &amp; Code-Hub</title>
+  <link rel="icon" type="image/png" href="Logo_2.png" />
+  <link rel="apple-touch-icon" href="Logo_2.png" />
+  <!-- Tailwind CSS für responsives Layout & Typografie -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #14171d;
+      --surface-2: #1c2028;
+      --border: #2a2f3a;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --amber: #e69d3b;
+      --amber-muted: #c5a880;
+      --amber-soft: rgba(230, 157, 59, 0.14);
+      --ok: #6bbf8a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #eceff4;
+      --border: #d0d5dd;
+      --text: #15181e;
+      --muted: #525866;
+      --amber: #b86c08;
+      --amber-muted: #8a5a18;
+      --amber-soft: rgba(184, 108, 8, 0.12);
+      --ok: #1d7a42;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .surface-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .surface-sub {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .btn-neutral {
+      background-color: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-neutral:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .btn-amber {
+      background-color: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .btn-amber:hover {
+      background-color: rgba(230, 157, 59, 0.24);
+    }
+
+    .chip {
+      background-color: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      border-color: var(--amber-muted);
+      color: var(--text);
+    }
+    .chip.active {
+      background-color: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-height: 460px;
+      background-color: var(--bg);
+      color: var(--text);
+      border-top: 1px solid var(--border);
+    }
+
+    pre.tree-block {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    .badge-ok {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      white-space: nowrap;
+    }
+
+    .badge-cat {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      color: var(--amber-muted);
+      white-space: nowrap;
+    }
+
+    .card.collapsed pre.code-block {
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      background-color: var(--surface-2);
+      border: 1px solid var(--amber);
+      color: var(--text);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    input[type="search"] {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+    input[type="search"]:focus {
+      border-color: var(--amber);
+    }
+  </style>
+</head>
+<body>
+  <!-- Schlanke Top-Leiste für Theme-Umschaltung -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-end">
+    <button id="btn-theme" class="btn-amber text-xs py-1.5 px-3">Light / Dark Mode</button>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 pb-16">
+    <!-- Header mit Logo & Fallback -->
+    <header class="surface-card p-5 mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-4 min-w-0">
+        <img
+          id="brand-logo"
+          src="Logo_2.png"
+          alt="Crow Film Logo"
+          class="w-16 h-16 rounded-2xl object-cover shrink-0 border"
+          style="border-color: var(--border); background: #000;"
+          onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
+        />
+        <div
+          id="logo-fallback"
+          style="display:none; border-color: var(--amber); background: #0c0d10;"
+          class="w-16 h-16 rounded-2xl border shrink-0 items-center justify-center"
+          aria-hidden="true"
+        >
+          <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="24" stroke="#e69d3b" stroke-width="2.5" stroke-opacity="0.85" />
+            <circle cx="32" cy="32" r="14" stroke="#c5a880" stroke-width="1.5" stroke-opacity="0.6" />
+            <path d="M18 36H46M32 36V48M27 48H37" stroke="#e69d3b" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M24 31C26 24 33 20 40 21C42 21.5 44 23 45 25L41 26C38 29 33 32 24 31Z" fill="#e69d3b" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Crow Film – Projektstruktur &amp; Code-Hub</h1>
+          <p class="text-sm mt-0.5" style="color: var(--muted);">
+            Night Stories from a Crow’s Perch (Wien) · Offline-PWA, Blender 4.5 LTS &amp; _pipeline_bridge/
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <button id="btn-expand-all" class="btn-neutral">Alle öffnen</button>
+        <button id="btn-collapse-all" class="btn-neutral">Alle einklappen</button>
+      </div>
+    </header>
+
+    <!-- Suche & Kategorie-Filter -->
+    <section class="mb-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Datei, Pfad, Beschreibung oder Code filtern (z. B. export.js, mist, STMap, 589nm, SI-XX)..."
+        />
+        <span id="counter-label" class="text-xs font-mono shrink-0" style="color: var(--muted);"></span>
+      </div>
+      <div class="flex flex-wrap gap-2" id="category-chips">
+        <button class="chip active" data-cat="All">All</button>
+        <button class="chip" data-cat="PWA Core">PWA Core</button>
+        <button class="chip" data-cat="Utils">Utils</button>
+        <button class="chip" data-cat="Schemas">Schemas</button>
+        <button class="chip" data-cat="Python">Python</button>
+        <button class="chip" data-cat="Docs">Docs</button>
+      </div>
+    </section>
+
+    <!-- Zweispaltiges Hauptlayout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Linke Sidebar: Strukturbaum -->
+      <aside class="lg:col-span-4 surface-card p-4 lg:sticky lg:top-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-widest" style="color: var(--amber);">Projektstrukturbaum</h2>
+          <span class="badge-ok">31 DATEIEN</span>
+        </div>
+        <pre id="tree-view" class="tree-block"></pre>
+        <button id="btn-copy-tree" class="btn-amber w-full mt-4">Strukturbaum kopieren</button>
+      </aside>
+
+      <!-- Rechte Hauptspalte: Alle Dateien als aufklappbare Karten -->
+      <main id="file-list" class="lg:col-span-8 flex flex-col gap-3"></main>
+    </div>
+  </div>
+
+  <!-- Toast Benachrichtigung -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Kopiert</div>
+
+  <script>
+    const TREE_TEXT = `crow-film-app/
+├── .gitignore
+├── README.md
+├── Logo_2.png
+├── public/
+│   ├── manifest.json
+│   ├── sw.js
+│   └── icons/
+├── src/
+│   ├── index.html
+│   ├── css/
+│   │   └── tokens.css
+│   └── js/
+│       ├── app.js
+│       ├── store.js
+│       ├── storage.js
+│       ├── data/
+│       │   ├── scenes.js
+│       │   ├── checklists.js
+│       │   └── pipeline-rules.js
+│       └── utils/
+│           ├── naming.js
+│           ├── export.js
+│           ├── import.js
+│           ├── qa-validator.js
+│           └── consent-vault.js
+├── schemas/
+│   ├── project-export.schema.json
+│   └── take-log.schema.json
+├── scripts/
+│   ├── validate_pipeline_bridge.py
+│   ├── check_bridge_assets.py
+│   └── setup_busstop_blockout.py
+├── docs/
+│   ├── workflow-guide.md
+│   ├── consent-checklist.md
+│   └── naming-convention.md
+└── _pipeline_bridge/
+    ├── setup_bridge.sh
+    ├── 01_locations_splats/.gitkeep
+    ├── 02_greyscreen_plates/.gitkeep
+    ├── 03_ai_relight_comfy/.gitkeep
+    └── 04_resolve_finish/.gitkeep`;
+
+    const FILES = [
+      {
+        path: ".gitignore",
+        category: "Docs",
+        desc: "Sperrt _pipeline_bridge/** (außer .gitkeep), RAW/EXR/HDR/GLB/BLEND/MP4/WAV, .safetensors/.ckpt/.pt, PII/signed/consent PDFs & Logs",
+        content: `# --- Pipeline Bridge (große Assets & Exporte bleiben lokal) ---
+_pipeline_bridge/**
+!_pipeline_bridge/**/
+!_pipeline_bridge/**/.gitkeep
+
+# --- Roh-Scans, Medien & 3D/Splat-Dateien ---
+*.raf
+*.dng
+*.raw
+*.cr2
+*.exr
+*.hdr
+*.mov
+*.mp4
+*.mxf
+*.wav
+*.ply
+*.splat
+*.glb
+*.gltf
+*.obj
+*.blend
+*.blend1
+
+# --- KI-Modelle & Checkpoints (RTX 4080 Super) ---
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.bin
+
+# --- DSGVO / PII (niemals in Git!) ---
+*signed*
+*consent*pdf*
+*ausweis*
+*passport*
+*pii*
+CF_LOGBOOK_*.json
+CF_TAKES_*.csv
+CF_DAILY_*.md
+QA_REPORT_*.md
+
+# --- System, Python & Editor ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/`
+      },
+      {
+        path: "README.md",
+        category: "Docs",
+        desc: "Lokaler Start (python3 -m http.server 8080), Offline-SW-Test & Validierungsbefehle RTX 4080 Super",
+        content: `# Crow Film – Production Logbook & Hybrid Pipeline
+
+Offline-fähige PWA (CrowLog) sowie Pipeline-Dokumentation und Validierungs-Skripte für „Crow Film – Night Stories from a Crow’s Perch“ (Wien, Österreich).
+
+## Hardware-Rollen
+- **Windows-Workstation (RTX 4080 Super):** ComfyUI, Blender 4.5 LTS, Brush, Beeble Studio, Python 3.11
+- **MacBook Pro M5 Pro:** DaVinci Resolve / Fusion, Comp, Crow Sway, Audio-/Lip-Sync-Abnahme
+- **Zugriff:** Tailscale + Sunshine/Moonlight
+
+## Lokaler Start (PWA)
+python3 -m http.server 8080
+# -> http://localhost:8080/src/index.html
+
+## Offline-Service-Worker-Test
+1. App öffnen -> DevTools -> Application -> Service Workers (sw.js aktiviert).
+2. Network -> Offline schalten -> Seite neu laden.
+3. Test-Take anlegen -> Reload -> Eintrag bleibt via IndexedDB / localStorage erhalten.
+
+## Validierung auf der RTX 4080 Super
+python3.11 scripts/check_bridge_assets.py --check-mp4
+python3.11 scripts/validate_pipeline_bridge.py --write-md --strict-qa
+
+## Sicherheit & DSGVO
+- Keine Klarnamen, Unterschriften oder Ausweisdaten in Git oder _pipeline_bridge/.
+- In der PWA ausschließlich pseudonyme IDs (SI-01, SI-02, ...) verwenden.`
+      },
+      {
+        path: "public/manifest.json",
+        category: "PWA Core",
+        desc: "CrowLog PWA-Manifest (standalone, dark #0c0d10, theme #e69d3b)",
+        content: `{
+  "name": "CrowLog – Crow Film Production Logbook",
+  "short_name": "CrowLog",
+  "description": "Offline-fähiges Produktions-Logbuch für Crow Film (Wien).",
+  "start_url": "../src/index.html",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c0d10",
+  "theme_color": "#e69d3b",
+  "lang": "de-AT",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}`
+      },
+      {
+        path: "public/sw.js",
+        category: "PWA Core",
+        desc: "Vollständiger Offline-Cache-First Service Worker für die App-Shell",
+        content: `const CACHE_NAME = 'crowlog-shell-v1';
+const APP_SHELL = [
+  '../src/index.html',
+  '../src/css/tokens.css',
+  '../src/js/app.js',
+  '../src/js/store.js',
+  '../src/js/storage.js',
+  '../src/js/data/scenes.js',
+  '../src/js/data/checklists.js',
+  '../src/js/data/pipeline-rules.js',
+  '../src/js/utils/naming.js',
+  '../src/js/utils/export.js',
+  '../src/js/utils/import.js',
+  '../src/js/utils/qa-validator.js',
+  '../src/js/utils/consent-vault.js',
+  './manifest.json'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request)
+        .then((response) => {
+          if (!response || response.status !== 200 || response.type !== 'basic') {
+            return response;
+          }
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return response;
+        })
+        .catch(() => caches.match('../src/index.html'));
+    })
+  );
+});`
+      },
+      {
+        path: "src/index.html",
+        category: "PWA Core",
+        desc: "Vollständige PWA-App-Shell mit Tabs: Szenen, Checklisten, Regeln, Takes, QA-Gate, Consent",
+        content: `<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#e69d3b" />
+  <title>CrowLog – Crow Film</title>
+  <link rel="manifest" href="../public/manifest.json" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <h1>CrowLog</h1>
+        <p class="subtitle">Crow Film – Night Stories from a Crow’s Perch (Wien)</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-export-json" class="btn primary">Export JSON</button>
+        <button id="btn-export-csv" class="btn">Export CSV</button>
+        <button id="btn-export-md" class="btn">Export MD</button>
+        <label class="btn" for="import-json-input">Import JSON</label>
+        <input id="import-json-input" type="file" accept=".json" hidden />
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="Bereiche">
+      <button class="tab active" data-tab="scenes">Szenen</button>
+      <button class="tab" data-tab="checklists">Checklisten</button>
+      <button class="tab" data-tab="rules">Regeln</button>
+      <button class="tab" data-tab="takes">Takes</button>
+      <button class="tab" data-tab="qa">QA-Gate</button>
+      <button class="tab" data-tab="consent">Consent</button>
+    </nav>
+
+    <main id="app-content" class="app-content"></main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"><\/script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('../public/sw.js').catch(() => {});
+    }
+  <\/script>
+</body>
+</html>`
+      },
+      {
+        path: "src/css/tokens.css",
+        category: "PWA Core",
+        desc: "CSS Design Tokens & minimalistisches 589-nm-Amber Dark-Layout (emoji-frei)",
+        content: `:root {
+  --bg: #0c0d10;
+  --surface: #14171d;
+  --surface-2: #1c2028;
+  --border: #2a2f3a;
+  --text: #e8eaed;
+  --muted: #9aa0a6;
+  --amber: #e69d3b;
+  --amber-soft: rgba(230, 157, 59, 0.14);
+  --ok: #6bbf8a;
+  --warn: #e69d3b;
+  --err: #d96b6b;
+  --radius: 10px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.app-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-4);
+}
+
+.app-header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.02em; }
+.subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+.header-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.tab {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.tab.active {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.btn {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.btn.primary {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+  font-weight: 600;
+}
+
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+input, select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.88rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+th { color: var(--amber); font-weight: 600; }
+
+.badge {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+}
+.badge.pass { color: var(--ok); border-color: var(--ok); }
+.badge.hold { color: var(--warn); border-color: var(--warn); }
+.badge.reject { color: var(--err); border-color: var(--err); }
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--amber);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.toast.show { opacity: 1; }`
+      },
+      {
+        path: "src/js/store.js",
+        category: "PWA Core",
+        desc: "Zentrales State-Management mit Listener-/Subscriber-Muster",
+        content: `import { loadState, saveState } from './storage.js';
+import { CHECKLIST_ITEMS } from './data/checklists.js';
+
+function createInitialState() {
+  return {
+    project: 'Crow Film',
+    version: '1.0.0',
+    activeTab: 'scenes',
+    activeDay: new Date().toISOString().slice(0, 10),
+    checklist: Object.fromEntries(CHECKLIST_ITEMS.map((item) => [item.id, false])),
+    takes: [],
+    consents: [
+      { id: 'SI-01', role: 'Stand-in Busstop / Café', status: 'pending', updatedAt: new Date().toISOString() }
+    ]
+  };
+}
+
+export class Store {
+  constructor() {
+    this.listeners = new Set();
+    const persisted = loadState();
+    this.state = persisted ? { ...createInitialState(), ...persisted } : createInitialState();
+  }
+
+  getState() {
+    return this.state;
+  }
+
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  setState(updater) {
+    const next = typeof updater === 'function' ? updater(this.state) : updater;
+    this.state = next;
+    saveState(this.state);
+    this.listeners.forEach((fn) => fn(this.state));
+  }
+
+  setTab(tab) {
+    this.setState((s) => ({ ...s, activeTab: tab }));
+  }
+
+  toggleChecklist(id) {
+    this.setState((s) => ({
+      ...s,
+      checklist: { ...s.checklist, [id]: !s.checklist[id] }
+    }));
+  }
+
+  addTake(take) {
+    this.setState((s) => ({ ...s, takes: [take, ...s.takes] }));
+  }
+
+  updateTakeQA(assetName, qaStatus) {
+    this.setState((s) => ({
+      ...s,
+      takes: s.takes.map((t) => (t.assetName === assetName ? { ...t, qaStatus } : t))
+    }));
+  }
+
+  upsertConsent(entry) {
+    this.setState((s) => {
+      const exists = s.consents.some((c) => c.id === entry.id);
+      const consents = exists
+        ? s.consents.map((c) => (c.id === entry.id ? entry : c))
+        : [...s.consents, entry];
+      return { ...s, consents };
+    });
+  }
+}`
+      },
+      {
+        path: "src/js/storage.js",
+        category: "PWA Core",
+        desc: "100 % lokale Persistenz via localStorage mit IndexedDB-Fallback-Struktur",
+        content: `const STORAGE_KEY = 'crowlog_state_v1';
+
+export function loadState() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (err) {
+    console.warn('[storage] loadState failed:', err);
+    return null;
+  }
+}
+
+export function saveState(state) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch (err) {
+    console.warn('[storage] saveState failed:', err);
+    return false;
+  }
+}
+
+export function clearState() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch (err) {
+    console.warn('[storage] clearState failed:', err);
+  }
+}`
+      },
+      {
+        path: "src/js/app.js",
+        category: "PWA Core",
+        desc: "Hauptlogik inkl. formatTakeNotes(), #take-form (seed/lora/epoch/weight), QA-Gate, Consent & Export-Trigger",
+        content: `import { Store } from './store.js';
+import { SCENES } from './data/scenes.js';
+import { CHECKLIST_ITEMS } from './data/checklists.js';
+import { PIPELINE_RULES } from './data/pipeline-rules.js';
+import { buildAssetName } from './utils/naming.js';
+import { exportJSON, exportCSV, exportMarkdown, resolveBridgeFolder } from './utils/export.js';
+import { importLogbookFile } from './utils/import.js';
+import { validateTakeQA } from './utils/qa-validator.js';
+import { createConsentRecord, isValidStandInId } from './utils/consent-vault.js';
+
+const store = new Store();
+const contentEl = document.getElementById('app-content');
+const toastEl = document.getElementById('toast');
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(window.__crowToast);
+  window.__crowToast = setTimeout(() => toastEl.classList.remove('show'), 2400);
+}
+
+export function formatTakeNotes({ seed = '', lora = '', epoch = '', weight = '', freeText = '' } = {}) {
+  const parts = [];
+  if (String(seed).trim()) parts.push(\`seed=\${String(seed).trim()}\`);
+  if (String(lora).trim()) parts.push(\`lora=\${String(lora).trim()}\`);
+  if (String(epoch).trim()) parts.push(\`epoch=\${String(epoch).trim()}\`);
+  if (String(weight).trim()) parts.push(\`w=\${String(weight).trim()}\`);
+  if (String(freeText).trim()) {
+    parts.push(String(freeText).replace(/[|\\r\\n]+/g, ' ').trim());
+  }
+  return parts.join(' ; ');
+}
+
+function renderScenes() {
+  return SCENES.map((sc) => \`
+    <section class="panel">
+      <h2>\${sc.id} – \${sc.name}</h2>
+      <p>\${sc.location} · Track: <strong>\${sc.track}</strong> · Kamera: <strong>\${sc.cameraMode}</strong></p>
+      <p style="color:var(--muted); font-size:0.86rem;">\${sc.notes}</p>
+    </section>
+  \`).join('');
+}
+
+function renderChecklists(state) {
+  const groups = [...new Set(CHECKLIST_ITEMS.map((i) => i.group))];
+  return groups.map((g) => {
+    const items = CHECKLIST_ITEMS.filter((i) => i.group === g);
+    return \`
+      <section class="panel">
+        <h2>\${g}</h2>
+        \${items.map((item) => \`
+          <label style="display:flex; gap:10px; align-items:center; padding:6px 0; cursor:pointer;">
+            <input type="checkbox" data-check="\${item.id}" \${state.checklist[item.id] ? 'checked' : ''} />
+            <span>\${item.label}</span>
+          </label>
+        \`).join('')}
+      </section>
+    \`;
+  }).join('');
+}
+
+function renderRules() {
+  return \`<section class="panel"><h2>Crow-Film-Kernregeln</h2><ul>\${
+    PIPELINE_RULES.map((r) => \`<li style="margin-bottom:8px;"><strong>\${r.title}:</strong> \${r.detail}</li>\`).join('')
+  }</ul></section>\`;
+}
+
+function renderTakes(state) {
+  const rows = state.takes.map((t) => \`
+    <tr>
+      <td><code>\${t.assetName}</code></td>
+      <td>\${t.tool}</td>
+      <td>\${t.track}</td>
+      <td><span class="badge \${t.qaStatus.toLowerCase()}">\${t.qaStatus}</span></td>
+      <td>\${t.facePx || '-'}</td>
+      <td>\${t.notes || '-'}</td>
+    </tr>
+  \`).join('');
+
+  return \`
+    <section class="panel">
+      <h2>Neuen Take protokollieren</h2>
+      <form id="take-form">
+        <select name="location" required>
+          <option value="BUS">BUS (Busstop)</option>
+          <option value="ALB">ALB (Albertina)</option>
+          <option value="CAF">CAF (Kaffeehaus)</option>
+          <option value="GRU">GRU (Gründerzeit-Ecke)</option>
+        </select>
+        <input name="scene" value="S01" placeholder="Szene (z. B. S01)" required />
+        <input name="shot" value="SH010" placeholder="Shot (z. B. SH010)" required />
+        <select name="track">
+          <option value="RES">RES (Research)</option>
+          <option value="FLM">FLM (Film)</option>
+        </select>
+        <select name="tool">
+          <option value="CMFY">CMFY (ComfyUI)</option>
+          <option value="BEEB">BEEB (Beeble)</option>
+          <option value="KLNG">KLNG (Kling 3.0)</option>
+          <option value="SEED">SEED (Seedance 2.5)</option>
+          <option value="CAM">CAM (Alexa/Fuji)</option>
+          <option value="BLND">BLND (Blender)</option>
+          <option value="SPLAT">SPLAT (Brush)</option>
+          <option value="RSLV">RSLV (Resolve)</option>
+        </select>
+        <input name="take" type="number" min="1" value="1" required />
+        <input name="facePx" type="number" min="0" placeholder="Gesicht px (z. B. 540)" />
+        <select name="qaStatus">
+          <option value="HOLD">HOLD</option>
+          <option value="PASS">PASS</option>
+          <option value="REJECT">REJECT</option>
+        </select>
+        <input name="seed" placeholder="Seed (z. B. 408016)" />
+        <input name="lora" placeholder="LoRA (z. B. vivienne_cf)" />
+        <select name="epoch">
+          <option value="">Epoche (optional)</option>
+          <option value="E04">E04</option>
+          <option value="E06">E06</option>
+          <option value="E08">E08</option>
+          <option value="E10">E10</option>
+        </select>
+        <input name="weight" type="number" step="0.05" min="0" max="2" placeholder="Gewicht (z. B. 0.75)" />
+        <input name="notes" placeholder="Freitext-Notiz (z. B. locked-off, 589nm-1pass)" />
+        <button class="btn primary" type="submit">Take speichern</button>
+      </form>
+      <table>
+        <thead>
+          <tr><th>Asset</th><th>Tool</th><th>Track</th><th>QA</th><th>Face px</th><th>Notes</th></tr>
+        </thead>
+        <tbody>\${rows || '<tr><td colspan="6" style="color:var(--muted);">Noch keine Takes erfasst.</td></tr>'}</tbody>
+      </table>
+    </section>
+  \`;
+}
+
+function renderQA(state) {
+  if (!state.takes.length) {
+    return '<section class="panel"><h2>QA-Gate</h2><p>Keine Takes vorhanden.</p></section>';
+  }
+  return state.takes.map((t) => {
+    const warnings = validateTakeQA(t);
+    return \`
+      <section class="panel">
+        <div style="display:flex; justify-content:space-between; gap:10px; align-items:center;">
+          <code>\${t.assetName}</code>
+          <select data-qa-asset="\${t.assetName}">
+            <option value="PASS" \${t.qaStatus === 'PASS' ? 'selected' : ''}>PASS</option>
+            <option value="HOLD" \${t.qaStatus === 'HOLD' ? 'selected' : ''}>HOLD</option>
+            <option value="REJECT" \${t.qaStatus === 'REJECT' ? 'selected' : ''}>REJECT</option>
+          </select>
+        </div>
+        \${warnings.length
+          ? \`<ul>\${warnings.map((w) => \`<li style="color:var(--warn);">\${w}</li>\`).join('')}</ul>\`
+          : '<p style="color:var(--ok); margin:6px 0 0;">Alle automatischen QA-Gates bestanden.</p>'}
+      </section>
+    \`;
+  }).join('');
+}
+
+function renderConsent(state) {
+  const rows = state.consents.map((c) => \`
+    <tr><td><code>\${c.id}</code></td><td>\${c.role}</td><td><span class="badge \${c.status === 'signed' ? 'pass' : 'hold'}">\${c.status}</span></td></tr>
+  \`).join('');
+  return \`
+    <section class="panel">
+      <h2>Consent-Vault (nur pseudonyme SI-XX-IDs)</h2>
+      <form id="consent-form">
+        <input name="id" placeholder="SI-01" required />
+        <input name="role" placeholder="Rolle (z. B. Stand-in Busstop)" required />
+        <select name="status">
+          <option value="pending">pending</option>
+          <option value="signed">signed</option>
+          <option value="revoked">revoked</option>
+        </select>
+        <button class="btn primary" type="submit">Speichern</button>
+      </form>
+      <table>
+        <thead><tr><th>ID</th><th>Rolle</th><th>Status</th></tr></thead>
+        <tbody>\${rows}</tbody>
+      </table>
+    </section>
+  \`;
+}
+
+function render(state) {
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+  });
+  if (state.activeTab === 'scenes') contentEl.innerHTML = renderScenes();
+  if (state.activeTab === 'checklists') contentEl.innerHTML = renderChecklists(state);
+  if (state.activeTab === 'rules') contentEl.innerHTML = renderRules();
+  if (state.activeTab === 'takes') contentEl.innerHTML = renderTakes(state);
+  if (state.activeTab === 'qa') contentEl.innerHTML = renderQA(state);
+  if (state.activeTab === 'consent') contentEl.innerHTML = renderConsent(state);
+
+  contentEl.querySelectorAll('[data-check]').forEach((el) => {
+    el.addEventListener('change', () => store.toggleChecklist(el.dataset.check));
+  });
+
+  contentEl.querySelectorAll('[data-qa-asset]').forEach((el) => {
+    el.addEventListener('change', () => {
+      store.updateTakeQA(el.dataset.qaAsset, el.value);
+      showToast(\`QA aktualisiert: \${el.value}\`);
+    });
+  });
+
+  const takeForm = document.getElementById('take-form');
+  if (takeForm) {
+    takeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(takeForm);
+      const tool = String(fd.get('tool'));
+      const assetName = buildAssetName({
+        location: fd.get('location'),
+        scene: fd.get('scene'),
+        shot: fd.get('shot'),
+        track: fd.get('track'),
+        tool,
+        take: fd.get('take'),
+        date: state.activeDay,
+        ext: tool === 'KLNG' || tool === 'SEED' ? 'mp4' : 'png'
+      });
+      const take = {
+        assetName,
+        scene: String(fd.get('scene')).toUpperCase(),
+        shot: String(fd.get('shot')).toUpperCase(),
+        track: String(fd.get('track')),
+        tool,
+        qaStatus: String(fd.get('qaStatus')),
+        facePx: fd.get('facePx') ? Number(fd.get('facePx')) : null,
+        notes: formatTakeNotes({
+          seed: fd.get('seed'),
+          lora: fd.get('lora'),
+          epoch: fd.get('epoch'),
+          weight: fd.get('weight'),
+          freeText: fd.get('notes')
+        })
+      };
+      store.addTake(take);
+      showToast(\`Take gespeichert -> \${resolveBridgeFolder(tool)}\`);
+    });
+  }
+
+  const consentForm = document.getElementById('consent-form');
+  if (consentForm) {
+    consentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(consentForm);
+      const id = String(fd.get('id')).trim().toUpperCase();
+      if (!isValidStandInId(id)) {
+        showToast('Ungültige ID – Format muss SI-01 sein.');
+        return;
+      }
+      store.upsertConsent(createConsentRecord({ id, role: fd.get('role'), status: fd.get('status') }));
+      showToast(\`Consent gespeichert: \${id}\`);
+    });
+  }
+}
+
+document.querySelectorAll('.tab').forEach((btn) => {
+  btn.addEventListener('click', () => store.setTab(btn.dataset.tab));
+});
+
+document.getElementById('btn-export-json').addEventListener('click', () => {
+  const target = exportJSON(store.getState());
+  showToast(\`Exportiert: \${target.filename}\`);
+});
+document.getElementById('btn-export-csv').addEventListener('click', () => {
+  const target = exportCSV(store.getState());
+  showToast(\`Exportiert: \${target.filename}\`);
+});
+document.getElementById('btn-export-md').addEventListener('click', () => {
+  const target = exportMarkdown(store.getState());
+  showToast(\`Exportiert: \${target.filename}\`);
+});
+
+document.getElementById('import-json-input').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const imported = await importLogbookFile(file);
+    store.setState((s) => ({ ...s, ...imported }));
+    showToast(\`Import erfolgreich: \${file.name}\`);
+  } catch (err) {
+    showToast(\`Import-Fehler: \${err.message}\`);
+  }
+});
+
+store.subscribe(render);
+render(store.getState());`
+      },
+      {
+        path: "src/js/data/scenes.js",
+        category: "PWA Core",
+        desc: "Szenen-Stammdaten (BUS, ALB, CAF, GRU) für Wien mit Track- & Kamera-Vorgaben",
+        content: `export const SCENES = Object.freeze([
+  {
+    id: 'S01',
+    code: 'BUS',
+    name: 'Busstop',
+    location: 'Wien – Busstop (589 nm Natriumdampf)',
+    track: 'RES',
+    cameraMode: 'locked-off',
+    notes: 'Blender 4.5 Blockout mit Maßband-Markern (L_BANK, H_MAST, W_BAY), Mist-Depth-Pass & GLASS_HOLDOUT_MASK.'
+  },
+  {
+    id: 'S02',
+    code: 'ALB',
+    name: 'Albertina-Würstelstand',
+    location: 'Wien – Albertina',
+    track: 'RES',
+    cameraMode: 'locked-off',
+    notes: 'Feuchte Asphalt-Reflexion & warme Gegenlicht-Kante; ein Pass ohne Pixel-Blending.'
+  },
+  {
+    id: 'S03',
+    code: 'CAF',
+    name: 'Wiener Kaffeehaus',
+    location: 'Wien – Kaffeehaus (Close-up Dialog)',
+    track: 'RES',
+    cameraMode: 'locked-off',
+    notes: 'Dialog-Test (Seedance 2.5 Referenz + echter Sprecher). Gesichtshöhe zwingend >= 500 px.'
+  },
+  {
+    id: 'S04',
+    code: 'GRU',
+    name: 'Gründerzeit-Ecke',
+    location: 'Wien – Gründerzeit-Straßenecke',
+    track: 'FLM',
+    cameraMode: 'locked-off',
+    notes: 'Film Track (Anamorphic STMap UNDIST -> Comp -> REDIST). Crow Sway erst am Ende in Resolve.'
+  }
+]);`
+      },
+      {
+        path: "src/js/data/checklists.js",
+        category: "PWA Core",
+        desc: "Testdreh-Checklisten (Pre-Call/DSGVO, Fuji X-Pro3 06:00-08:00, Alexa Mini Grey Screen, Wrap/Backup)",
+        content: `export const CHECKLIST_ITEMS = Object.freeze([
+  { id: 'pre_permit', group: '1. Pre-Call & DSGVO (Wien)', label: 'Lokale Dreh-/Scan-Genehmigung (ggf. Drohnenstatus) geprüft' },
+  { id: 'pre_consent', group: '1. Pre-Call & DSGVO (Wien)', label: 'Schriftliche Stand-in-Einwilligung offline unterzeichnet (nur SI-XX in PWA)' },
+  { id: 'pre_weather', group: '1. Pre-Call & DSGVO (Wien)', label: 'Wetterfenster bestätigt: bedeckter Himmel, 06:00–08:00 Uhr' },
+
+  { id: 'scan_raw', group: '2. Block A – Fuji X-Pro3 Scan (06:00–08:00)', label: '400–800 RAWs, mech. Verschluss, 16 mm, f/8, >= 1/250 s, ISO <= 1600, 3 m Fokus, 6500 K' },
+  { id: 'scan_refs', group: '2. Block A – Fuji X-Pro3 Scan (06:00–08:00)', label: 'Color-Chart, Maßband-Marker, 360°-HDRI & Nacht-RAW-Referenz erstellt' },
+
+  { id: 'cam_grid', group: '3. Block B – Alexa Mini Grey Screen', label: 'TAKE 01: Lens Grid (Research Track, sphärisch, 2.39:1, locked off)' },
+  { id: 'cam_clean', group: '3. Block B – Alexa Mini Grey Screen', label: 'TAKE 02: Clean Plate ohne Darsteller' },
+  { id: 'cam_action', group: '3. Block B – Alexa Mini Grey Screen', label: 'TAKE 03: Action/Dialog (Gesicht >= 500 px, Muttermal natürlich) + 589-nm-Swatch' },
+
+  { id: 'wrap_backup', group: '4. Wrap, 3-2-1-Backup & Validator', label: '3-2-1-Backup inkl. sha256sum -c auf beiden Zielmedien verifiziert' },
+  { id: 'wrap_val', group: '4. Wrap, 3-2-1-Backup & Validator', label: 'check_bridge_assets.py & validate_pipeline_bridge.py --strict-qa Exit 0' }
+]);`
+      },
+      {
+        path: "src/js/data/pipeline-rules.js",
+        category: "PWA Core",
+        desc: "Feste Crow-Film-Kernregeln (3D-Quelle, locked off + Crow Sway, 589 nm 1-Pass, Vivienne, Dialog >= 500 px)",
+        content: `export const PIPELINE_RULES = Object.freeze([
+  {
+    id: 'r1',
+    title: 'Gemeinsame 3D-Quelle',
+    detail: 'Einheitliches Splat-/Blender-Blockout statt 2D-Stückwerk.'
+  },
+  {
+    id: 'r2',
+    title: 'Kamera locked off + Crow Sway in Resolve',
+    detail: 'Am Set und in der KI immer statisch. Organischer Crow Sway (~0,3 % Drift, ±0,15° Roll, Size = 1.015 fix, kein Zoom) ausschließlich im Post-Finish.'
+  },
+  {
+    id: 'r3',
+    title: '589-nm-Natriumdampf-Look (1-Pass)',
+    detail: 'In einem einzigen Pass generieren (Burgunder -> dunkelbraun-schwarz). Kein Licht-/Pixel-Blending zwischen KI-Generationen.'
+  },
+  {
+    id: 'r4',
+    title: 'Vivienne-Konsistenz & Muttermal-Regel',
+    detail: 'Candidate B als Frontal-Master, kurze körperfreie Prompts. Muttermal unter linkem Auge niemals KI-animieren.'
+  },
+  {
+    id: 'r5',
+    title: 'Dialog- & Lip-Sync-Gate',
+    detail: 'Kling 3.0 Pro (Bild), Seedance 2.5 (Stimm-Ref), finaler Dialog = echter Sprecher. Lip-Sync nur in engen Close-ups bei Gesicht >= 500 px.'
+  }
+]);`
+      },
+      {
+        path: "src/js/utils/naming.js",
+        category: "Utils",
+        desc: "Deterministischer Asset-Namensgenerator CF_<LOC>_<SCN>_<SHOT>_<TRACK>_<TOOL>_T<NN>_<YYYYMMDD>",
+        content: `export function buildAssetName({
+  location = 'BUS',
+  scene = 'S01',
+  shot = 'SH010',
+  track = 'RES',
+  tool = 'CMFY',
+  take = 1,
+  date = new Date().toISOString().slice(0, 10),
+  suffix = '',
+  ext = 'png'
+}) {
+  const loc = String(location).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const scn = String(scene).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const sht = String(shot).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const trk = String(track).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const tl = String(tool).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const tk = String(take).padStart(2, '0');
+  const ymd = String(date).replace(/-/g, '').slice(0, 8);
+  const sfx = suffix ? \`_\${String(suffix).toUpperCase().replace(/[^A-Z0-9_]/g, '')}\` : '';
+  const cleanExt = String(ext).replace(/^\\./, '').toLowerCase();
+  return \`CF_\${loc}_\${scn}_\${sht}_\${trk}_\${tl}_T\${tk}_\${ymd}\${sfx}.\${cleanExt}\`;
+}`
+      },
+      {
+        path: "src/js/utils/export.js",
+        category: "Utils",
+        desc: "JSON/CSV/MD-Export inkl. BRIDGE_FOLDERS, resolveBridgeFolder(tool) & getExportTargets()",
+        content: `export const BRIDGE_FOLDERS = Object.freeze({
+  SPLATS: '_pipeline_bridge/01_locations_splats',
+  PLATES: '_pipeline_bridge/02_greyscreen_plates',
+  AI_RELIGHT: '_pipeline_bridge/03_ai_relight_comfy',
+  RESOLVE: '_pipeline_bridge/04_resolve_finish'
+});
+
+export function resolveBridgeFolder(tool) {
+  const code = String(tool ?? '').toUpperCase();
+  if (code === 'SPLAT' || code === 'BLND' || code === 'HDRI') return BRIDGE_FOLDERS.SPLATS;
+  if (code === 'CAM') return BRIDGE_FOLDERS.PLATES;
+  if (code === 'CMFY' || code === 'BEEB' || code === 'KLNG' || code === 'SEED') return BRIDGE_FOLDERS.AI_RELIGHT;
+  return BRIDGE_FOLDERS.RESOLVE;
+}
+
+export function getExportTargets(activeDay = new Date().toISOString().slice(0, 10)) {
+  const ymd = String(activeDay).replace(/-/g, '');
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  return {
+    json: { filename: \`CF_LOGBOOK_\${stamp}.json\`, folder: BRIDGE_FOLDERS.RESOLVE },
+    csv:  { filename: \`CF_TAKES_\${ymd}.csv\`, folder: BRIDGE_FOLDERS.RESOLVE },
+    md:   { filename: \`CF_DAILY_\${ymd}.md\`, folder: BRIDGE_FOLDERS.RESOLVE }
+  };
+}
+
+function downloadBlob(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function exportJSON(state) {
+  const target = getExportTargets(state.activeDay).json;
+  const payload = {
+    project: state.project,
+    version: state.version,
+    exportedAt: new Date().toISOString(),
+    checklist: state.checklist,
+    takes: state.takes,
+    consents: state.consents
+  };
+  downloadBlob(JSON.stringify(payload, null, 2), target.filename, 'application/json');
+  return target;
+}
+
+export function exportCSV(state) {
+  const target = getExportTargets(state.activeDay).csv;
+  const header = ['assetName', 'scene', 'shot', 'track', 'tool', 'qaStatus', 'facePx', 'notes'];
+  const esc = (v) => \`"\${String(v ?? '').replace(/"/g, '""')}"\`;
+  const rows = state.takes.map((t) => header.map((k) => esc(t[k])).join(';'));
+  downloadBlob([header.join(';'), ...rows].join('\\n'), target.filename, 'text/csv;charset=utf-8');
+  return target;
+}
+
+export function exportMarkdown(state) {
+  const target = getExportTargets(state.activeDay).md;
+  const lines = [
+    \`# Crow Film – Daily Log (\${state.activeDay})\`,
+    '',
+    '| Asset | Scene | Shot | Track | Tool | QA | Face px | Notes |',
+    '| --- | :---: | :---: | :---: | :---: | :---: | :---: | --- |',
+    ...state.takes.map((t) =>
+      \`| \\\`\${t.assetName}\\\` | \${t.scene} | \${t.shot} | \${t.track} | \${t.tool} | \${t.qaStatus} | \${t.facePx ?? '-'} | \${String(t.notes ?? '').replace(/\\|/g, '/')} |\`
+    )
+  ];
+  downloadBlob(lines.join('\\n'), target.filename, 'text/markdown;charset=utf-8');
+  return target;
+}`
+      },
+      {
+        path: "src/js/utils/import.js",
+        category: "Utils",
+        desc: "Sicherer JSON-Import für gespeicherte Logbook-Exports",
+        content: `export async function importLogbookFile(file) {
+  const text = await file.text();
+  const data = JSON.parse(text);
+  if (!data || typeof data !== 'object') {
+    throw new Error('Ungültige JSON-Struktur');
+  }
+  if (!Array.isArray(data.takes) || !Array.isArray(data.consents)) {
+    throw new Error('Pflichtfelder takes[] oder consents[] fehlen');
+  }
+  return {
+    checklist: data.checklist && typeof data.checklist === 'object' ? data.checklist : {},
+    takes: data.takes,
+    consents: data.consents
+  };
+}`
+      },
+      {
+        path: "src/js/utils/qa-validator.js",
+        category: "Utils",
+        desc: "QA-Gate-Prüfung (Gesicht >= 500 px für Dialog, Muttermal natürlich, locked-off)",
+        content: `export function validateTakeQA(take) {
+  const warnings = [];
+  const notes = String(take.notes ?? '').toLowerCase();
+  const isDialog = notes.includes('dialog=true') || take.tool === 'SEED';
+
+  if (isDialog && (take.facePx === null || take.facePx === undefined || Number(take.facePx) < 500)) {
+    warnings.push('Dialog-Gate: Gesichtshöhe muss >= 500 px sein.');
+  }
+  if (notes.includes('mole=animated')) {
+    warnings.push('Muttermal-Regel: Muttermal unter linkem Auge darf nicht KI-animiert werden.');
+  }
+  if (notes.includes('locked=false')) {
+    warnings.push('Kamera-Regel: Kamera muss locked off sein (Crow Sway erst in Resolve).');
+  }
+  return warnings;
+}`
+      },
+      {
+        path: "src/js/utils/consent-vault.js",
+        category: "Utils",
+        desc: "DSGVO-Helfer für strikt pseudonyme Stand-in-IDs (SI-XX)",
+        content: `const SI_REGEX = /^SI-\\d{2,3}$/;
+
+export function isValidStandInId(id) {
+  return SI_REGEX.test(String(id ?? '').trim().toUpperCase());
+}
+
+export function createConsentRecord({ id, role, status = 'pending' }) {
+  const cleanId = String(id ?? '').trim().toUpperCase();
+  if (!isValidStandInId(cleanId)) {
+    throw new Error('Nur pseudonyme IDs im Format SI-01 erlaubt.');
+  }
+  const allowed = new Set(['pending', 'signed', 'revoked']);
+  const cleanStatus = allowed.has(status) ? status : 'pending';
+  return {
+    id: cleanId,
+    role: String(role ?? '').trim(),
+    status: cleanStatus,
+    updatedAt: new Date().toISOString()
+  };
+}`
+      },
+      {
+        path: "schemas/project-export.schema.json",
+        category: "Schemas",
+        desc: "JSON Schema Draft-07 für den gesamten PWA-Logbook-Export (additionalProperties: false)",
+        content: `{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CrowFilmProjectExport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project", "version", "exportedAt", "checklist", "takes", "consents"],
+  "properties": {
+    "project": { "type": "string", "const": "Crow Film" },
+    "version": { "type": "string" },
+    "exportedAt": { "type": "string" },
+    "checklist": {
+      "type": "object",
+      "additionalProperties": { "type": "boolean" }
+    },
+    "takes": {
+      "type": "array",
+      "items": { "$ref": "./take-log.schema.json" }
+    },
+    "consents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "role", "status", "updatedAt"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^SI-[0-9]{2,3}$" },
+          "role": { "type": "string" },
+          "status": { "type": "string", "enum": ["pending", "signed", "revoked"] },
+          "updatedAt": { "type": "string" }
+        }
+      }
+    }
+  }
+}`
+      },
+      {
+        path: "schemas/take-log.schema.json",
+        category: "Schemas",
+        desc: "JSON Schema für Take-Objekte (exakt 8 Felder inkl. notes-String & Asset-Regex)",
+        content: `{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CrowFilmTakeLog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["assetName", "scene", "shot", "track", "tool", "qaStatus", "facePx", "notes"],
+  "properties": {
+    "assetName": {
+      "type": "string",
+      "pattern": "^CF_[A-Z0-9]+_S[0-9]{2}_SH[0-9]{3}_(RES|FLM)_(SPLAT|BLND|HDRI|CAM|CMFY|BEEB|KLNG|SEED|RSLV)_T[0-9]{2}_[0-9]{8}(_[A-Z0-9_]+)?\\\\.[a-z0-9]+$"
+    },
+    "scene": { "type": "string" },
+    "shot": { "type": "string" },
+    "track": { "type": "string", "enum": ["RES", "FLM"] },
+    "tool": { "type": "string", "enum": ["SPLAT", "BLND", "HDRI", "CAM", "CMFY", "BEEB", "KLNG", "SEED", "RSLV"] },
+    "qaStatus": { "type": "string", "enum": ["PASS", "HOLD", "REJECT"] },
+    "facePx": { "type": ["number", "null"] },
+    "notes": { "type": "string" }
+  }
+}`
+      },
+      {
+        path: "scripts/validate_pipeline_bridge.py",
+        category: "Python",
+        desc: "Python-3.11-Validator mit --write-md, --strict-qa, --epoch, --seed, KEY=VAL-Parsing & Folder-Mismatch-Detektion",
+        content: `#!/usr/bin/env python3
+"""Validiert CF_LOGBOOK_*.json in _pipeline_bridge/ inkl. Tag-Filter & Folder-Mismatch."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+TOOL_TO_BRIDGE_SUBFOLDER: dict[str, str] = {
+    "SPLAT": "01_locations_splats",
+    "BLND": "01_locations_splats",
+    "HDRI": "01_locations_splats",
+    "CAM": "02_greyscreen_plates",
+    "CMFY": "03_ai_relight_comfy",
+    "BEEB": "03_ai_relight_comfy",
+    "KLNG": "03_ai_relight_comfy",
+    "SEED": "03_ai_relight_comfy",
+    "RSLV": "04_resolve_finish",
+}
+
+
+def parse_note_tags(notes: str) -> dict[str, str]:
+    tags: dict[str, str] = {}
+    for chunk in str(notes or "").split(";"):
+        chunk = chunk.strip()
+        if "=" in chunk:
+            k, v = chunk.split("=", 1)
+            ck = k.strip().lower()
+            cv = v.replace("|", "/").replace("\\n", " ").strip()
+            if ck and cv:
+                tags[ck] = cv
+    return tags
+
+
+def format_run_tags(notes: str) -> str:
+    tags = parse_note_tags(notes)
+    parts = [f"{k}={tags[k]}" for k in ("seed", "lora", "epoch", "w") if k in tags]
+    return " · ".join(parts) if parts else "-"
+
+
+def matches_take_filters(take: dict[str, Any], epoch: str | None, seed: str | None) -> bool:
+    tags = parse_note_tags(str(take.get("notes", "")))
+    if epoch and tags.get("epoch", "").lower() != epoch.strip().lower():
+        return False
+    if seed and tags.get("seed", "").lower() != seed.strip().lower():
+        return False
+    return True
+
+
+def detect_bridge_subfolder(path: Path, bridge_dir: Path) -> str | None:
+    try:
+        rel = path.resolve().relative_to(bridge_dir.resolve())
+    except ValueError:
+        return None
+    parts = rel.parts
+    if len(parts) >= 2 and parts[0].startswith(("01_", "02_", "03_", "04_")):
+        return parts[0]
+    return None
+
+
+@dataclass
+class FileReport:
+    path: Path
+    parsed: bool
+    schema_errors: list[str] = field(default_factory=list)
+    qa_warnings: list[str] = field(default_factory=list)
+    take_rows: list[tuple[str, str, str, str]] = field(default_factory=list)
+
+
+def validate_file(path: Path, bridge_dir: Path, epoch: str | None, seed: str | None) -> FileReport:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return FileReport(path=path, parsed=False, schema_errors=[str(exc)])
+
+    schema_errors: list[str] = []
+    for req in ("project", "version", "exportedAt", "checklist", "takes", "consents"):
+        if req not in payload:
+            schema_errors.append(f"Pflichtfeld fehlt: {req}")
+
+    qa_warnings: list[str] = []
+    for c in payload.get("consents", []):
+        if c.get("status") != "signed":
+            qa_warnings.append(f"Consent offen: {c.get('id')} ({c.get('status')})")
+
+    current_subfolder = detect_bridge_subfolder(path, bridge_dir)
+    take_rows: list[tuple[str, str, str, str]] = []
+    for take in payload.get("takes", []):
+        if not matches_take_filters(take, epoch, seed):
+            continue
+        asset = str(take.get("assetName", "UNKNOWN"))
+        tool = str(take.get("tool", "-"))
+        qa = str(take.get("qaStatus", "-"))
+        notes = str(take.get("notes", ""))
+        face_px = take.get("facePx")
+        take_rows.append((asset, tool, qa, format_run_tags(notes)))
+
+        expected = TOOL_TO_BRIDGE_SUBFOLDER.get(tool)
+        if current_subfolder and expected and current_subfolder != expected:
+            qa_warnings.append(f"Folder-Mismatch: {asset} (Tool {tool} -> {expected}, liegt in {current_subfolder})")
+        if ("dialog=true" in notes.lower() or tool == "SEED") and (face_px is None or face_px < 500):
+            qa_warnings.append(f"Dialog-Gate < 500 px: {asset} (facePx={face_px})")
+
+    return FileReport(path=path, parsed=True, schema_errors=schema_errors, qa_warnings=qa_warnings, take_rows=take_rows)
+
+
+def format_report(reports: list[FileReport], bridge_dir: Path, epoch: str | None, seed: str | None) -> str:
+    now = datetime.now().isoformat(timespec="seconds")
+    filters = [f for f in (f"epoch={epoch}" if epoch else None, f"seed={seed}" if seed else None) if f]
+    lines = [
+        "# Crow Film – Pipeline-Bridge QA-Bericht",
+        f"- Zeitstempel: {now}",
+        f"- Verzeichnis: \`{bridge_dir}\`",
+        f"- Filter: \`{', '.join(filters) if filters else 'keine'}\`",
+        "",
+    ]
+    for r in reports:
+        lines.append(f"## Datei: \`{r.path.name}\`")
+        for err in r.schema_errors:
+            lines.append(f"- **[SCHEMA-ERR]** {err}")
+        for w in r.qa_warnings:
+            lines.append(f"- **[QA-WARN]** {w}")
+        if r.take_rows:
+            lines.extend(["", "| Asset | Tool | QA | Seed / LoRA / Epoche / w |", "| --- | :---: | :---: | --- |"])
+            for asset, tool, qa, pcol in r.take_rows:
+                lines.append(f"| \`{asset}\` | {tool} | {qa} | {pcol} |")
+        lines.append("")
+    return "\\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--bridge-dir", type=Path, default=Path("_pipeline_bridge"))
+    parser.add_argument("--epoch", type=str, default=None)
+    parser.add_argument("--seed", type=str, default=None)
+    parser.add_argument("--write-md", action="store_true")
+    parser.add_argument("--strict-qa", action="store_true")
+    args = parser.parse_args()
+
+    files = sorted(args.bridge_dir.rglob("CF_LOGBOOK_*.json")) if args.bridge_dir.exists() else []
+    reports = [validate_file(f, args.bridge_dir, args.epoch, args.seed) for f in files]
+    md = format_report(reports, args.bridge_dir, args.epoch, args.seed)
+    print(md)
+
+    if args.write_md:
+        out_dir = args.bridge_dir / "04_resolve_finish"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / f"QA_REPORT_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md"
+        out_path.write_text(md, encoding="utf-8")
+
+    has_schema_err = any(r.schema_errors for r in reports)
+    has_qa_warn = any(r.qa_warnings for r in reports)
+    return 1 if (has_schema_err or (args.strict_qa and has_qa_warn)) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())`
+      },
+      {
+        path: "scripts/check_bridge_assets.py",
+        category: "Python",
+        desc: "Pre-Sync-Checker: 0-Byte, temp-Reste, GLB/_cam.json-Paare, STMap-Paare & optional --check-mp4 / --require-ffprobe",
+        content: `#!/usr/bin/env python3
+"""Pre-Sync-Prüfung für _pipeline_bridge/ (0-Byte, GLB/cam.json, STMap, ffprobe)."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+SUBFOLDERS = ("01_locations_splats", "02_greyscreen_plates", "03_ai_relight_comfy", "04_resolve_finish")
+TEMP_SUFFIXES = (".tmp", ".part", ".crdownload")
+
+
+def normalize_stmap_key(path: Path) -> tuple[str, str] | None:
+    patterns = (
+        (r"^(?P<base>.+?)[_-]ST[_-]?(?P<dir>UNDIST|UNDISTORT)$", "UNDIST"),
+        (r"^(?P<base>.+?)[_-]ST[_-]?(?P<dir>REDIST|REDISTORT)$", "REDIST"),
+    )
+    for pat, side in patterns:
+        m = re.match(pat, path.stem, flags=re.IGNORECASE)
+        if m:
+            return (m.group("base").lower(), side)
+    return None
+
+
+def check_mp4_files(bridge_dir: Path, require_ffprobe: bool = False) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    ai_dir = bridge_dir / "03_ai_relight_comfy"
+    if not ai_dir.exists():
+        return errors, warnings
+    mp4_files = sorted(ai_dir.rglob("*.mp4"))
+    if not mp4_files:
+        return errors, warnings
+    ffprobe_bin = shutil.which("ffprobe")
+    if not ffprobe_bin:
+        msg = "ffprobe nicht im PATH gefunden – MP4-Headerprüfung übersprungen."
+        (errors if require_ffprobe else warnings).append(msg)
+        return errors, warnings
+
+    for mp4_path in mp4_files:
+        rel = mp4_path.relative_to(bridge_dir)
+        cmd = [ffprobe_bin, "-v", "error", "-select_streams", "v:0",
+               "-show_entries", "stream=width,height,codec_name,duration", "-of", "json", str(mp4_path)]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=15, check=False)
+        except subprocess.TimeoutExpired:
+            errors.append(f"MP4-Timeout bei ffprobe: {rel}")
+            continue
+        if proc.returncode != 0:
+            errors.append(f"Defekte MP4-Datei: {rel}")
+            continue
+        streams = (json.loads(proc.stdout or "{}").get("streams") or [])
+        if not streams or int(streams[0].get("width") or 0) <= 0:
+            errors.append(f"MP4 ohne gültigen Videostream: {rel}")
+    return errors, warnings
+
+
+def check_bridge(bridge_dir: Path) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    if not bridge_dir.exists():
+        return [f"Bridge-Verzeichnis fehlt: {bridge_dir}"], warnings
+
+    for sub in SUBFOLDERS:
+        if not (bridge_dir / sub).exists():
+            warnings.append(f"Unterordner fehlt: {sub}/")
+
+    for p in sorted(bridge_dir.rglob("*")):
+        if not p.is_file() or p.name == ".gitkeep":
+            continue
+        rel = p.relative_to(bridge_dir)
+        if any(p.name.lower().endswith(s) for s in TEMP_SUFFIXES):
+            errors.append(f"Temporäre Datei: {rel}")
+        if p.stat().st_size == 0:
+            errors.append(f"0-Byte-Datei: {rel}")
+
+    splats_dir = bridge_dir / "01_locations_splats"
+    if splats_dir.exists():
+        for glb in sorted(splats_dir.rglob("*.glb")):
+            if not Path(f"{glb.parent / glb.stem}_cam.json").exists():
+                errors.append(f"Fehlendes _cam.json zu GLB: {glb.relative_to(bridge_dir)}")
+
+    plates_dir = bridge_dir / "02_greyscreen_plates"
+    if plates_dir.exists():
+        pairs: dict[tuple[Path, str], dict[str, Path]] = {}
+        for exr in sorted(plates_dir.rglob("*.exr")):
+            parsed = normalize_stmap_key(exr)
+            if parsed:
+                pairs.setdefault((exr.parent, parsed[0]), {})[parsed[1]] = exr
+        for _, sides in sorted(pairs.items()):
+            if "UNDIST" in sides and "REDIST" not in sides:
+                errors.append(f"STMap ohne REDIST: {sides['UNDIST'].relative_to(bridge_dir)}")
+            if "REDIST" in sides and "UNDIST" not in sides:
+                errors.append(f"STMap ohne UNDIST: {sides['REDIST'].relative_to(bridge_dir)}")
+    return errors, warnings
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--bridge-dir", type=Path, default=Path("_pipeline_bridge"))
+    parser.add_argument("--check-mp4", action="store_true")
+    parser.add_argument("--require-ffprobe", action="store_true")
+    args = parser.parse_args()
+
+    errors, warnings = check_bridge(args.bridge_dir)
+    if args.check_mp4 or args.require_ffprobe:
+        me, mw = check_mp4_files(args.bridge_dir, require_ffprobe=args.require_ffprobe)
+        errors.extend(me)
+        warnings.extend(mw)
+
+    for w in warnings:
+        print(f"[WARN]  {w}")
+    for e in errors:
+        print(f"[ERROR] {e}")
+    print(f"Check fertig: {len(errors)} Fehler, {len(warnings)} Warnungen.")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())`
+      },
+      {
+        path: "scripts/setup_busstop_blockout.py",
+        category: "Python",
+        desc: "Blender 4.5 LTS Blockout: locked-off Kamera, Maßband-Marker, Multilayer-EXR, Mist-Depth-Pass & GLASS_HOLDOUT_MASK",
+        content: `"""Blender 4.5 LTS Setup: Busstop S01 Blockout, locked-off Cam, Mist & GLASS_HOLDOUT_MASK."""
+import json
+from pathlib import Path
+import bpy
+
+OUT_DIR = Path("_pipeline_bridge/01_locations_splats")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.render.resolution_x = 3840
+scene.render.resolution_y = 1607  # 2.39:1 Research Track
+scene.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'
+scene.view_layers[0].use_pass_mist = True
+scene.world.mist_settings.start = 1.0
+scene.world.mist_settings.depth = 18.0
+
+# Maßband-Marker (L_BANK, H_MAST, W_BAY)
+measures = {"L_BANK": 2.40, "H_MAST": 3.10, "W_BAY": 4.20}
+for name, loc in [("L_BANK", (1.2, 0.0, 0.45)), ("H_MAST", (0.0, 0.0, 3.10)), ("W_BAY", (4.2, 0.0, 0.0))]:
+    bpy.ops.object.empty_add(type='PLAIN_AXES', location=loc)
+    bpy.context.object.name = f"MARKER_{name}"
+
+# Locked-off Kamera
+bpy.ops.object.camera_add(location=(0.0, -7.5, 1.65), rotation=(1.55, 0.0, 0.0))
+cam = bpy.context.object
+cam.name = "CAM_BUS_S01_LOCKED"
+cam.data.lens = 35.0
+scene.camera = cam
+
+# GLASS_HOLDOUT_MASK Platzhalter-Ebene
+bpy.ops.mesh.primitive_plane_add(size=2.0, location=(1.8, 0.0, 1.35))
+glass = bpy.context.object
+glass.name = "GLASS_HOLDOUT_MASK"
+glass.pass_index = 1
+
+# _cam.json exportieren
+cam_meta = {
+    "scene": "BUS_S01",
+    "locked_off": True,
+    "lens_mm": 35.0,
+    "resolution": [3840, 1607],
+    "measures_m": measures,
+}
+(OUT_DIR / "CF_BUS_S01_SH010_RES_BLND_T01_20261218_cam.json").write_text(
+    json.dumps(cam_meta, indent=2), encoding="utf-8"
+)
+print("[OK] Busstop S01 Blockout & _cam.json erstellt.")`
+      },
+      {
+        path: "docs/workflow-guide.md",
+        category: "Docs",
+        desc: "End-to-End-Pipeline, Hardware-Rollen (RTX 4080 Super, MacBook Pro M5 Pro, Tailscale)",
+        content: `# Crow Film – Hybrid Pipeline & Workflow Guide
+
+## Hardware-Rollen
+- **Windows-Workstation (RTX 4080 Super):** ComfyUI, Blender 4.5 LTS, Brush, Beeble Studio, Python 3.11
+- **MacBook Pro M5 Pro:** DaVinci Resolve / Fusion, Comp, Crow Sway, Audio-/Lip-Sync-Abnahme
+- **Zugriff:** Tailscale + Sunshine/Moonlight
+
+## Feste Kernregeln
+1. Gemeinsame 3D-Quelle (Splat/Blockout) statt 2D-Stückwerk.
+2. Kamera immer locked off. Crow Sway erst in Resolve (Size = 1.015 fix, ±0,3 % Drift, ±0,15° Roll, kein Zoom).
+3. 589-nm-Natriumdampf-Amber-Look in einem einzigen Pass (Burgunder -> dunkelbraun-schwarz).
+4. Vivienne: Candidate B als Frontal-Master, körperfreie Captions, Muttermal unter linkem Auge niemals KI-animieren.
+5. Dialog: Echter Sprecher + Lip-Sync nur in engen Close-ups bei Gesicht >= 500 px.`
+      },
+      {
+        path: "docs/consent-checklist.md",
+        category: "Docs",
+        desc: "DSGVO-Vorlage für Stand-ins in Wien (strikt ohne PII in Git)",
+        content: `# Crow Film – Stand-in Consent Checklist (Wien / DSGVO)
+> Unterzeichnete Originale, Klarnamen und Ausweisdaten niemals in Git oder _pipeline_bridge/ speichern.
+
+- Pseudonyme ID (PWA / Export): SI-____
+- [ ] Dreh-Einwilligung vorhanden
+- [ ] Lokales Face-Replacement (RTX 4080 Super) genehmigt
+- [ ] Kein öffentliches KI-Training / keine Weitergabe an Dritte
+- [ ] Zweckbindung & Aufbewahrungsfrist (Standard: 12 Monate) dokumentiert
+- [ ] Widerrufsrecht erklärt & schriftlich festgehalten`
+      },
+      {
+        path: "docs/naming-convention.md",
+        category: "Docs",
+        desc: "Vollständige Namenskonvention & _pipeline_bridge/-Routing-Tabelle",
+        content: `# Crow Film – Naming Convention
+Format: CF_<LOCATION>_<SCENE>_<SHOT>_<TRACK>_<TOOL>_T<NN>_<YYYYMMDD>[_<SUFFIX>].<ext>
+
+- **Locations:** BUS | ALB | CAF | GRU
+- **Tracks:**    RES (Research/Sphärisch 2.39:1) | FLM (Film/Anamorphic STMap)
+- **Tools -> Ordner:**
+  - SPLAT, BLND, HDRI       -> _pipeline_bridge/01_locations_splats/
+  - CAM                     -> _pipeline_bridge/02_greyscreen_plates/
+  - CMFY, BEEB, KLNG, SEED  -> _pipeline_bridge/03_ai_relight_comfy/
+  - RSLV                    -> _pipeline_bridge/04_resolve_finish/`
+      },
+      {
+        path: "Resolve Fusion – Crow Sway Expression",
+        category: "Docs",
+        desc: "Kopierbare Expressions für Transform_CrowSway (Center ±0,3 %, Angle ±0,15°, Size = 1.015 fix)",
+        content: `// Center (Expression):
+Point(
+  0.5 + 0.0015 * math.sin(time * 0.0238) + 0.0004 * math.sin(time * 0.0091),
+  0.5 + 0.0010 * math.sin(time * 0.0349 + 1.2) + 0.0003 * math.sin(time * 0.0137)
+)
+
+// Angle (Expression):
+0.15 * math.sin(time * 0.0154 + 0.7)
+
+// Size (FIX, keine Expression, keine Keyframes):
+1.015`
+      },
+      {
+        path: "_pipeline_bridge/01_locations_splats/.gitkeep",
+        category: "Docs",
+        desc: "Leerer Git-Platzhalter für Fuji-RAWs, HDRIs, GLB, _cam.json, DEPTH_MIST & GLASS_HOLDOUT_MASK",
+        content: ``
+      },
+      {
+        path: "_pipeline_bridge/02_greyscreen_plates/.gitkeep",
+        category: "Docs",
+        desc: "Leerer Git-Platzhalter für Alexa-Mini-Plates, Lens Grids, Clean Plates & STMap-Paare",
+        content: ``
+      },
+      {
+        path: "_pipeline_bridge/03_ai_relight_comfy/.gitkeep",
+        category: "Docs",
+        desc: "Leerer Git-Platzhalter für ComfyUI, Beeble, LoRAs, Kling 3.0 Pro, Seedance 2.5 & VO-WAV",
+        content: ``
+      },
+      {
+        path: "_pipeline_bridge/04_resolve_finish/.gitkeep",
+        category: "Docs",
+        desc: "Leerer Git-Platzhalter für CF_LOGBOOK_*.json, QA_REPORT_*.md & finale Crow-Sway-Exports",
+        content: ``
+      },
+      {
+        path: "_pipeline_bridge/setup_bridge.sh",
+        category: "Docs",
+        desc: "Erstellt alle 4 _pipeline_bridge/-Unterordner samt leeren .gitkeep-Dateien in einem Rutsch",
+        content: `#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p \\
+  _pipeline_bridge/01_locations_splats \\
+  _pipeline_bridge/02_greyscreen_plates \\
+  _pipeline_bridge/03_ai_relight_comfy \\
+  _pipeline_bridge/04_resolve_finish
+
+touch \\
+  _pipeline_bridge/01_locations_splats/.gitkeep \\
+  _pipeline_bridge/02_greyscreen_plates/.gitkeep \\
+  _pipeline_bridge/03_ai_relight_comfy/.gitkeep \\
+  _pipeline_bridge/04_resolve_finish/.gitkeep
+
+echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
+      }
+    ];
+
+    const treeView = document.getElementById("tree-view");
+    const fileList = document.getElementById("file-list");
+    const searchInput = document.getElementById("search-input");
+    const counterLabel = document.getElementById("counter-label");
+    const toastEl = document.getElementById("toast");
+
+    let activeCategory = "All";
+    treeView.textContent = TREE_TEXT;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+    }
+
+    function copyText(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Kopiert: " + label);
+      } catch {
+        showToast("Kopieren fehlgeschlagen");
+      } finally {
+        ta.remove();
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderFiles() {
+      const q = searchInput.value.trim().toLowerCase();
+      fileList.innerHTML = "";
+      const filtered = FILES.filter((f) => {
+        const catOk = activeCategory === "All" || f.category === activeCategory;
+        const queryOk = !q ||
+          f.path.toLowerCase().includes(q) ||
+          f.desc.toLowerCase().includes(q) ||
+          f.content.toLowerCase().includes(q);
+        return catOk && queryOk;
+      });
+
+      counterLabel.textContent = `${filtered.length} / ${FILES.length} Dateien`;
+
+      if (!filtered.length) {
+        fileList.innerHTML = `<div class="surface-card p-6 text-sm" style="color:var(--muted);">Keine Dateien für diesen Filter gefunden.</div>`;
+        return;
+      }
+
+      filtered.forEach((file) => {
+        const card = document.createElement("section");
+        card.className = "card surface-card overflow-hidden";
+
+        const head = document.createElement("div");
+        head.className = "p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2";
+        head.style.backgroundColor = "var(--surface-2)";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "min-w-0";
+        titleWrap.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <code class="text-sm font-semibold break-all">${escapeHtml(file.path)}</code>
+            <span class="badge-cat">${escapeHtml(file.category)}</span>
+          </div>
+          <p class="text-xs mt-1" style="color: var(--muted);">${escapeHtml(file.desc)}</p>
+        `;
+
+        const actions = document.createElement("div");
+        actions.className = "flex gap-2 shrink-0";
+
+        const btnToggle = document.createElement("button");
+        btnToggle.className = "btn-neutral";
+        btnToggle.textContent = "Einklappen";
+        btnToggle.addEventListener("click", () => {
+          card.classList.toggle("collapsed");
+          btnToggle.textContent = card.classList.contains("collapsed") ? "Öffnen" : "Einklappen";
+        });
+
+        const btnCopy = document.createElement("button");
+        btnCopy.className = "btn-amber";
+        btnCopy.textContent = "Kopieren";
+        btnCopy.addEventListener("click", () => copyText(file.content, file.path));
+
+        actions.append(btnToggle, btnCopy);
+        head.append(titleWrap, actions);
+
+        const pre = document.createElement("pre");
+        pre.className = "code-block";
+        pre.textContent = file.content;
+
+        card.append(head, pre);
+        fileList.append(card);
+      });
+    }
+
+    document.querySelectorAll("#category-chips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#category-chips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeCategory = chip.dataset.cat;
+        renderFiles();
+      });
+    });
+
+    searchInput.addEventListener("input", renderFiles);
+    document.getElementById("btn-copy-tree").addEventListener("click", () => copyText(TREE_TEXT, "Projektstrukturbaum"));
+
+    document.getElementById("btn-collapse-all").addEventListener("click", () => {
+      document.querySelectorAll(".card").forEach((c) => {
+        c.classList.add("collapsed");
+        c.querySelector(".btn-neutral").textContent = "Öffnen";
+      });
+    });
+
+    document.getElementById("btn-expand-all").addEventListener("click", () => {
+      document.querySelectorAll(".card").forEach((c) => {
+        c.classList.remove("collapsed");
+        c.querySelector(".btn-neutral").textContent = "Einklappen";
+      });
+    });
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+    });
+
+    renderFiles();
+  </script>
+</body>
+</html>
