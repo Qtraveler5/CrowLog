@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrowLog-APP Beschreibung</title>
-  <link rel="icon" type="image/png" href="Logo_2.png" />
-  <link rel="apple-touch-icon" href="Logo_2.png" />
+  <link rel="icon" type="image/jpeg" href="Logo.jpeg" />
+  <link rel="apple-touch-icon" href="Logo.jpeg" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -145,9 +145,9 @@
     <header class="surface-card p-6 sm:p-8">
       <div class="flex flex-col sm:flex-row sm:items-center gap-6">
         <img
-          src="Logo_2.png"
+          src="Logo.jpeg"
           alt="CrowLog Logo"
-          class="w-24 h-24 rounded-3xl object-contain shrink-0"
+          class="w-24 h-24 rounded-3xl object-cover shrink-0"
           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
         />
         <div
@@ -269,8 +269,12 @@
       </div>
     </section>
 
+    <div class="pt-4">
+      <button id="btn-back" type="button" class="btn-amber">Zurück</button>
+    </div>
+
     <footer class="mt-8 border-t pt-5 text-center text-sm" style="border-color: var(--border); color: var(--muted);">
-      CrowLog Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert
+      CrowLog Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert • SomeraLab 2026
     </footer>
   </main>
 
@@ -292,6 +296,14 @@
       const html = document.documentElement;
       html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
       updateThemeIcon();
+    });
+
+    document.getElementById("btn-back").addEventListener("click", () => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.assign("index.html");
+      }
     });
 
     updateThemeIcon();

@@ -2,9 +2,9 @@
 
 ## Live ansehen
 
-[CrowLog auf GitHub Pages](https://qtraveler5.github.io/CrowFilm/)
+[CrowLog auf GitHub Pages](https://qtraveler5.github.io/CrowLog/)
 
-Die [CrowLog-App-Beschreibung](https://qtraveler5.github.io/CrowFilm/crowlog_app_beschreibung.html) ist über den Info-Button oben rechts erreichbar.
+Die [CrowLog-App-Beschreibung](https://qtraveler5.github.io/CrowLog/crowlog_app_beschreibung.html) ist über den Info-Button im Header erreichbar.
 
 ## Inhalt
 

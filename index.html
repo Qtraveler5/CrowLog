@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrowLog – Projektstruktur &amp; Code-Hub</title>
-  <link rel="icon" type="image/png" href="Logo_2.png" />
-  <link rel="apple-touch-icon" href="Logo_2.png" />
+  <link rel="icon" type="image/jpeg" href="Logo.jpeg" />
+  <link rel="apple-touch-icon" href="Logo.jpeg" />
   <!-- Tailwind CSS für responsives Layout & Typografie -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -280,12 +280,12 @@
     .loader-logo {
       width: 112px;
       height: 112px;
-      object-fit: contain;
+      object-fit: cover;
       border-radius: 1.25rem;
     }
     .loader-progress {
       width: 100%;
-      height: 5px;
+      height: 3px;
       overflow: hidden;
       border-radius: 9999px;
       background: var(--surface-2);
@@ -324,16 +324,13 @@
 <body>
   <div id="site-loader" class="site-loader" role="status" aria-label="CrowLog wird geladen">
     <div class="site-loader-content">
-      <img class="loader-logo" src="Logo_2.png" alt="CrowLog Logo" />
+      <img class="loader-logo" src="Logo.jpeg" alt="CrowLog Logo" />
       <div class="loader-progress" aria-hidden="true"><span></span></div>
     </div>
   </div>
 
   <!-- Schlanke Top-Leiste für Theme-Umschaltung (nur Icon) -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-end">
-    <a href="crowlog_app_beschreibung.html" class="btn-icon mr-2" title="CrowLog App-Beschreibung" aria-label="CrowLog App-Beschreibung öffnen">
-      <span aria-hidden="true">i</span>
-    </a>
     <button id="btn-theme" class="btn-icon" title="Theme wechseln" aria-label="Dark/Light Mode wechseln"></button>
   </div>
 
@@ -343,7 +340,7 @@
       <div class="flex items-center gap-4 min-w-0">
         <img
           id="brand-logo"
-          src="Logo_2.png"
+          src="Logo.jpeg"
           alt="CrowLog Logo"
           class="w-20 h-20 rounded-2xl object-cover shrink-0"
           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
@@ -369,7 +366,10 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-2 shrink-0 md:self-start">
+        <a href="crowlog_app_beschreibung.html" class="btn-icon" title="CrowLog App-Beschreibung" aria-label="CrowLog App-Beschreibung öffnen">
+          <span aria-hidden="true">i</span>
+        </a>
         <button id="btn-expand-all" class="btn-neutral">Alle öffnen</button>
         <button id="btn-collapse-all" class="btn-neutral">Alle einklappen</button>
       </div>
@@ -412,7 +412,7 @@
     </div>
 
     <footer class="mt-8 border-t pt-5 text-center text-sm" style="border-color: var(--border); color: var(--muted);">
-      CrowLog Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert
+      CrowLog Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert • SomeraLab 2026
     </footer>
   </div>
 
@@ -451,7 +451,7 @@
     const TREE_TEXT = `crow-film-app/
 ├── .gitignore
 ├── README.md
-├── Logo_2.png
+├── Logo.jpeg
 ├── public/
 │   ├── manifest.json
 │   ├── sw.js
