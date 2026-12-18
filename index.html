@@ -259,9 +259,75 @@
     input[type="search"]:focus {
       border-color: var(--amber);
     }
+
+    .site-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      animation: site-loader-dismiss 0.25s ease 1s forwards;
+    }
+    .site-loader-content {
+      display: flex;
+      width: min(80vw, 260px);
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .loader-logo {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      border-radius: 1.25rem;
+    }
+    .loader-progress {
+      width: 100%;
+      height: 5px;
+      overflow: hidden;
+      border-radius: 9999px;
+      background: var(--surface-2);
+    }
+    .loader-progress span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--amber);
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: loader-progress-fill 1s ease-out forwards;
+    }
+    @keyframes loader-progress-fill {
+      to { transform: scaleX(1); }
+    }
+    @keyframes site-loader-dismiss {
+      to {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+    .back-to-top {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
   </style>
 </head>
 <body>
+  <div id="site-loader" class="site-loader" role="status" aria-label="CrowFilm wird geladen">
+    <div class="site-loader-content">
+      <img class="loader-logo" src="Logo_2.png" alt="Crow Film Logo" />
+      <div class="loader-progress" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+
   <!-- Schlanke Top-Leiste für Theme-Umschaltung (nur Icon) -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-end">
     <button id="btn-theme" class="btn-icon" title="Theme wechseln" aria-label="Dark/Light Mode wechseln"></button>
@@ -275,13 +341,13 @@
           id="brand-logo"
           src="Logo_2.png"
           alt="Crow Film Logo"
-          class="w-16 h-16 rounded-2xl object-cover shrink-0"
+          class="w-20 h-20 rounded-2xl object-cover shrink-0"
           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
         />
         <div
           id="logo-fallback"
           style="display:none; border-color: var(--amber); background: #0c0d10;"
-          class="w-16 h-16 rounded-2xl border shrink-0 items-center justify-center"
+          class="w-20 h-20 rounded-2xl border shrink-0 items-center justify-center"
           aria-hidden="true"
         >
           <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
@@ -340,7 +406,16 @@
       <!-- Rechte Hauptspalte: Alle Dateien als aufklappbare Karten -->
       <main id="file-list" class="lg:col-span-8 flex flex-col gap-3"></main>
     </div>
+
+    <footer class="mt-8 border-t pt-5 text-center text-sm" style="border-color: var(--border); color: var(--muted);">
+      CrowFilm Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert
+    </footer>
   </div>
+
+  <button id="btn-back-to-top" type="button" class="btn-amber back-to-top" aria-label="Nach oben" title="Nach oben">
+    <span aria-hidden="true">↑</span>
+    <span>Nach oben</span>
+  </button>
 
   <!-- Toast Benachrichtigung -->
   <div id="toast" class="toast" role="status" aria-live="polite">Kopiert</div>
@@ -2295,6 +2370,9 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
     });
 
     renderFiles();
+    document.getElementById("btn-back-to-top").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
   </script>
 </body>
 </html>
