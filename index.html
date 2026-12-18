@@ -92,6 +92,70 @@
       background-color: rgba(230, 157, 59, 0.24);
     }
 
+    .btn-icon {
+      background-color: var(--surface-2);
+      color: var(--amber);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-icon:hover {
+      border-color: var(--amber);
+      background-color: var(--amber-soft);
+    }
+
+    .btn-info {
+      background-color: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      width: 24px;
+      height: 24px;
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .btn-info:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background-color: var(--amber-soft);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      padding: 1.25rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
     .chip {
       background-color: var(--surface);
       color: var(--muted);
@@ -198,9 +262,9 @@
   </style>
 </head>
 <body>
-  <!-- Schlanke Top-Leiste für Theme-Umschaltung -->
+  <!-- Schlanke Top-Leiste für Theme-Umschaltung (nur Icon) -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-end">
-    <button id="btn-theme" class="btn-amber text-xs py-1.5 px-3">Light / Dark Mode</button>
+    <button id="btn-theme" class="btn-icon" title="Theme wechseln" aria-label="Dark/Light Mode wechseln"></button>
   </div>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 pb-16">
@@ -211,8 +275,7 @@
           id="brand-logo"
           src="Logo_2.png"
           alt="Crow Film Logo"
-          class="w-16 h-16 rounded-2xl object-cover shrink-0 border"
-          style="border-color: var(--border); background: #000;"
+          class="w-16 h-16 rounded-2xl object-cover shrink-0"
           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
         />
         <div
@@ -231,7 +294,7 @@
         <div class="min-w-0">
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Crow Film – Projektstruktur &amp; Code-Hub</h1>
           <p class="text-sm mt-0.5" style="color: var(--muted);">
-            Night Stories from a Crow’s Perch (Wien) · Offline-PWA, Blender 4.5 LTS &amp; _pipeline_bridge/
+            Night Stories from a Crow’s Perch · Offline-PWA, Blender 4.5 LTS
           </p>
         </div>
       </div>
@@ -281,6 +344,29 @@
 
   <!-- Toast Benachrichtigung -->
   <div id="toast" class="toast" role="status" aria-live="polite">Kopiert</div>
+
+  <!-- Info-Modal für Dateierklärungen -->
+  <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal-card">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <code id="info-modal-title" class="text-sm font-semibold" style="color: var(--amber);"></code>
+          <p id="info-modal-cat" class="text-xs mt-0.5" style="color: var(--muted);"></p>
+        </div>
+        <button id="btn-close-modal" class="btn-neutral py-1 px-2.5 text-xs" aria-label="Schließen">Schließen</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--amber-muted);">Zweck &amp; Funktion</h3>
+          <p id="info-modal-purpose" style="color: var(--text);"></p>
+        </div>
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--amber-muted);">Abhängigkeiten &amp; Hinweise</h3>
+          <p id="info-modal-deps" style="color: var(--muted);"></p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const TREE_TEXT = `crow-film-app/
@@ -1914,9 +2000,169 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
     const searchInput = document.getElementById("search-input");
     const counterLabel = document.getElementById("counter-label");
     const toastEl = document.getElementById("toast");
+    const themeBtn = document.getElementById("btn-theme");
+    const infoModal = document.getElementById("info-modal");
+
+    const FILE_INFO = {
+      ".gitignore": {
+        purpose: "Schützt das Git-Repository davor, große Medien (RAW, EXR, GLB, BLEND, MP4, WAV), KI-Checkpoints (.safetensors) oder personenbezogene Daten (Consent-PDFs, Klarnamen) zu committen.",
+        deps: "Muss vor dem ersten 'git add .' im Repo-Root liegen. Der Ordner _pipeline_bridge/ wird komplett ignoriert, außer seinen leeren .gitkeep-Platzhaltern."
+      },
+      "README.md": {
+        purpose: "Zentrale Einstiegsdoku für lokalen Start der Offline-PWA, Hardware-Rollen (RTX 4080 Super vs. MacBook Pro M5 Pro) und die wichtigsten CLI-Prüfbefehle.",
+        deps: "Benötigt lokal Python 3 (für python3 -m http.server 8080) und Python 3.11 für die Pipeline-Validierung."
+      },
+      "public/manifest.json": {
+        purpose: "Definiert CrowLog als installierbare Progressive Web App (Name, Farben, Start-URL, Standalone-Modus, Icons).",
+        deps: "Verweist auf public/icons/icon-192.png und icon-512.png – diese Bilddateien müssen lokal in public/icons/ abgelegt werden."
+      },
+      "public/sw.js": {
+        purpose: "Cache-First Service Worker, der die komplette App-Shell lokal speichert, damit das Logbuch am Set auch komplett ohne Internetverbindung läuft.",
+        deps: "Wird in src/index.html registriert. Bei neuen JS/CSS-Dateien muss die Liste APP_SHELL erweitert und CACHE_NAME hochgezählt werden."
+      },
+      "src/index.html": {
+        purpose: "Haupt-HTML-Shell der CrowLog-PWA mit Kopfzeile (Export/Import), Tab-Leiste (Szenen, Checklisten, Regeln, Takes, QA-Gate, Consent) und Toast-Container.",
+        deps: "Bindet ./css/tokens.css, ./js/app.js (als ES-Modul), ../public/manifest.json und ../public/sw.js ein. Immer über HTTP-Server öffnen, nicht per file://."
+      },
+      "src/css/tokens.css": {
+        purpose: "Zentrale Design-Tokens (589-nm-Amber, Dark-Theme, Abstände, Typografie) sowie das responsive Layout für Formulare, Tabellen und Status-Badges.",
+        deps: "Keine externen CSS-Frameworks nötig; wird direkt von src/index.html geladen."
+      },
+      "src/js/store.js": {
+        purpose: "Zentrales State-Management mit Subscriber-Muster für aktive Tabs, Checklisten-Häkchen, Takes und pseudonymisierte Consent-Einträge.",
+        deps: "Importiert loadState/saveState aus ./storage.js und CHECKLIST_ITEMS aus ./data/checklists.js."
+      },
+      "src/js/storage.js": {
+        purpose: "Kapselt die 100 % lokale Speicherung des PWA-Zustands im Browser (localStorage unter dem Schlüssel crowlog_state_v1).",
+        deps: "Kein Backend nötig. Beim Löschen der Browser-Daten gehen lokale Daten verloren – deshalb regelmäßig Export JSON auslösen."
+      },
+      "src/js/app.js": {
+        purpose: "Steuert die komplette Benutzeroberfläche der PWA: Rendern aller Tabs, Take-Erfassung inkl. formatTakeNotes() für seed/lora/epoch/weight, QA-Bewertung und Datei-Exporte.",
+        deps: "Zentrale Drehscheibe: importiert store.js, alle Dateien aus data/ und alle Helfer aus utils/."
+      },
+      "src/js/data/scenes.js": {
+        purpose: "Stammdaten der vier Test-/Hauptschauplätze in Wien (BUS, ALB, CAF, GRU) inklusive Track-Zuordnung (RES/FLM) und Kamera-Hinweis.",
+        deps: "Wird von src/js/app.js im Szenen-Tab genutzt."
+      },
+      "src/js/data/checklists.js": {
+        purpose: "Interaktive Dreh- und Wrap-Checklisten (Pre-Call/DSGVO, Fuji X-Pro3 Scan, Alexa Mini Grey Screen, 3-2-1-Backup & Validator).",
+        deps: "Wird von store.js (Initialstatus) und app.js (Anzeige) importiert."
+      },
+      "src/js/data/pipeline-rules.js": {
+        purpose: "Festgeschriebene Kernregeln von Crow Film (gemeinsame 3D-Quelle, locked off + Crow Sway in Resolve, 589 nm 1-Pass, Vivienne-Muttermal, Dialog >= 500 px).",
+        deps: "Wird im Regeln-Tab von app.js angezeigt."
+      },
+      "src/js/utils/naming.js": {
+        purpose: "Erzeugt deterministische, eindeutige Asset-Dateinamen nach dem Schema CF_<LOC>_<SCN>_<SHOT>_<TRACK>_<TOOL>_T<NN>_<YYYYMMDD>.",
+        deps: "Abgestimmt auf die Asset-Regex in schemas/take-log.schema.json und docs/naming-convention.md."
+      },
+      "src/js/utils/export.js": {
+        purpose: "Exportiert den PWA-Stand als JSON (Logbook), CSV (Excel/Sheets, Semikolon-getrennt) und Markdown-Tabelle inkl. Zielordner-Routing.",
+        deps: "Die Routing-Tabelle resolveBridgeFolder() ist exakt auf TOOL_TO_BRIDGE_SUBFOLDER in scripts/validate_pipeline_bridge.py abgestimmt."
+      },
+      "src/js/utils/import.js": {
+        purpose: "Liest einen gespeicherten CF_LOGBOOK_*.json-Export wieder in die PWA ein und prüft grundlegende Pflichtfelder.",
+        deps: "Wird vom Import-JSON-Button in src/index.html / app.js aufgerufen."
+      },
+      "src/js/utils/qa-validator.js": {
+        purpose: "Führt automatische In-App-QA-Checks durch (z. B. Dialog-Gate >= 500 px Gesichtshöhe, Muttermal-Regel, locked-off Kamera).",
+        deps: "Wertet u. a. KEY=VAL-Tags im notes-Feld aus (dialog=true, mole=animated, locked=false)."
+      },
+      "src/js/utils/consent-vault.js": {
+        purpose: "Stellt sicher, dass in der PWA ausschließlich pseudonyme Stand-in-IDs im Format SI-01 bis SI-999 gespeichert werden.",
+        deps: "Spiegelt das pattern '^SI-[0-9]{2,3}$' aus schemas/project-export.schema.json."
+      },
+      "schemas/project-export.schema.json": {
+        purpose: "JSON-Schema (Draft-07) zur strengen Strukturprüfung des gesamten Logbook-Exports (additionalProperties: false).",
+        deps: "Referenziert ./take-log.schema.json im selben Ordner."
+      },
+      "schemas/take-log.schema.json": {
+        purpose: "Definiert exakt die 8 erlaubten Felder eines Take-Eintrags sowie die Regex-Validierung für assetName.",
+        deps: "Seed, LoRA, Epoche und Gewicht werden deshalb bewusst als KEY=VAL-Tags in notes gespeichert, um dieses Schema nicht zu brechen."
+      },
+      "scripts/validate_pipeline_bridge.py": {
+        purpose: "Validiert alle CF_LOGBOOK_*.json-Dateien in _pipeline_bridge/, parst KEY=VAL-Tags aus notes, unterstützt Filter (--epoch, --seed), erkennt Folder-Mismatches und schreibt Markdown-QA-Berichte.",
+        deps: "Benötigt Python 3.11 (nur Standardbibliothek). Aufruf z. B. mit --write-md --strict-qa."
+      },
+      "scripts/check_bridge_assets.py": {
+        purpose: "Pre-Sync-Prüfung für die Datei-Ebene: meldet 0-Byte-Dateien, temporäre Reste (.part/.tmp), fehlende _cam.json zu .glb-Dateien sowie unvollständige STMap-Paare (UNDIST/REDIST).",
+        deps: "Python 3.11 Standardbibliothek. Optional: --check-mp4 / --require-ffprobe nutzt ffprobe (falls im PATH installiert)."
+      },
+      "scripts/setup_busstop_blockout.py": {
+        purpose: "Erstellt in Blender 4.5 LTS das Busstop-S01-Grundsetup: 2.39:1-Auflösung (3840x1607), Mist-Depth-Pass, Maßband-Marker, locked-off Kamera, GLASS_HOLDOUT_MASK und _cam.json.",
+        deps: "Muss innerhalb von Blender 4.5 LTS ausgeführt werden (import bpy). Schreibt nach _pipeline_bridge/01_locations_splats/."
+      },
+      "docs/workflow-guide.md": {
+        purpose: "Kompakte Übersicht der Hardware-Rollen und der fünf festen Crow-Film-Kernregeln für alle Beteiligten.",
+        deps: "Reine Referenz-Dokumentation (Markdown)."
+      },
+      "docs/consent-checklist.md": {
+        purpose: "DSGVO-Checkliste für Stand-in-Einwilligungen in Wien.",
+        deps: "Unterzeichnete Originale, Klarnamen und Ausweise gehören strikt in ein separates, verschlüsseltes Laufwerk – niemals in Git."
+      },
+      "docs/naming-convention.md": {
+        purpose: "Nachschlagewerk für alle erlaubten Locations, Tracks, Tool-Codes und ihre Zielordner in _pipeline_bridge/.",
+        deps: "Muss synchron mit naming.js, export.js und take-log.schema.json gehalten werden."
+      },
+      "Resolve Fusion – Crow Sway Expression": {
+        purpose: "Fertige Fusion-Expressions für den Transform_CrowSway-Node, um das organische, subtile Schweben (kein Zoom!) erst ganz am Ende des Finishs hinzuzufügen.",
+        deps: "In DaVinci Resolve Fusion in Center und Angle eintragen; Size fix auf 1.015 belassen."
+      },
+      "_pipeline_bridge/01_locations_splats/.gitkeep": {
+        purpose: "Hält den leeren Ordner 01_locations_splats/ im Git-Repository sichtbar, während die eigentlichen großen Scan- und 3D-Dateien lokal bleiben.",
+        deps: "Wird durch die Ausnahmeregel !_pipeline_bridge/**/.gitkeep in .gitignore erlaubt."
+      },
+      "_pipeline_bridge/02_greyscreen_plates/.gitkeep": {
+        purpose: "Leerer Git-Platzhalter für Alexa-Mini-Plates, Lens Grids, Clean Plates und STMap-Paare.",
+        deps: "Wird durch .gitignore erlaubt."
+      },
+      "_pipeline_bridge/03_ai_relight_comfy/.gitkeep": {
+        purpose: "Leerer Git-Platzhalter für ComfyUI-, Beeble-, Kling-, Seedance-Outputs sowie LoRAs und VO-WAVs.",
+        deps: "Wird durch .gitignore erlaubt."
+      },
+      "_pipeline_bridge/04_resolve_finish/.gitkeep": {
+        purpose: "Leerer Git-Platzhalter für CF_LOGBOOK_*.json, QA_REPORT_*.md und finale Resolve-Exporte.",
+        deps: "Wird durch .gitignore erlaubt."
+      },
+      "_pipeline_bridge/setup_bridge.sh": {
+        purpose: "Shell-Skript, das alle vier Unterordner von _pipeline_bridge/ samt den leeren .gitkeep-Dateien in einem Befehl anlegt.",
+        deps: "Läuft unter macOS, Linux und Git Bash (set -euo pipefail)."
+      }
+    };
+
+    const SUN_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+    const MOON_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      themeBtn.innerHTML = isDark ? SUN_ICON : MOON_ICON;
+      themeBtn.title = isDark ? "Zu Light Mode wechseln" : "Zu Dark Mode wechseln";
+    }
+
+    function openInfoModal(file) {
+      const info = FILE_INFO[file.path] || {
+        purpose: file.desc,
+        deps: "Keine speziellen Zusatzabhängigkeiten vermerkt."
+      };
+      document.getElementById("info-modal-title").textContent = file.path;
+      document.getElementById("info-modal-cat").textContent = "Kategorie: " + file.category;
+      document.getElementById("info-modal-purpose").textContent = info.purpose;
+      document.getElementById("info-modal-deps").textContent = info.deps;
+      infoModal.classList.add("open");
+    }
+
+    function closeInfoModal() {
+      infoModal.classList.remove("open");
+    }
+
+    document.getElementById("btn-close-modal").addEventListener("click", closeInfoModal);
+    infoModal.addEventListener("click", (e) => {
+      if (e.target === infoModal) closeInfoModal();
+    });
 
     let activeCategory = "All";
     treeView.textContent = TREE_TEXT;
+    updateThemeIcon();
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -1970,7 +2216,7 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
 
       filtered.forEach((file) => {
         const card = document.createElement("section");
-        card.className = "card surface-card overflow-hidden";
+        card.className = "card collapsed surface-card overflow-hidden";
 
         const head = document.createElement("div");
         head.className = "p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2";
@@ -1982,16 +2228,18 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
           <div class="flex flex-wrap items-center gap-2">
             <code class="text-sm font-semibold break-all">${escapeHtml(file.path)}</code>
             <span class="badge-cat">${escapeHtml(file.category)}</span>
+            <button type="button" class="btn-info" title="Erklärung &amp; Abhängigkeiten anzeigen" aria-label="Info zu ${escapeHtml(file.path)}">i</button>
           </div>
           <p class="text-xs mt-1" style="color: var(--muted);">${escapeHtml(file.desc)}</p>
         `;
+        titleWrap.querySelector(".btn-info").addEventListener("click", () => openInfoModal(file));
 
         const actions = document.createElement("div");
         actions.className = "flex gap-2 shrink-0";
 
         const btnToggle = document.createElement("button");
         btnToggle.className = "btn-neutral";
-        btnToggle.textContent = "Einklappen";
+        btnToggle.textContent = "Öffnen";
         btnToggle.addEventListener("click", () => {
           card.classList.toggle("collapsed");
           btnToggle.textContent = card.classList.contains("collapsed") ? "Öffnen" : "Einklappen";
@@ -2043,6 +2291,7 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
     document.getElementById("btn-theme").addEventListener("click", () => {
       const html = document.documentElement;
       html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+      updateThemeIcon();
     });
 
     renderFiles();
