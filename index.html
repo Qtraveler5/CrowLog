@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crow Film – Projektstruktur &amp; Code-Hub</title>
+  <title>CrowLog – Projektstruktur &amp; Code-Hub</title>
   <link rel="icon" type="image/png" href="Logo_2.png" />
   <link rel="apple-touch-icon" href="Logo_2.png" />
   <!-- Tailwind CSS für responsives Layout & Typografie -->
@@ -102,6 +102,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      text-decoration: none;
       cursor: pointer;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
@@ -321,15 +322,18 @@
   </style>
 </head>
 <body>
-  <div id="site-loader" class="site-loader" role="status" aria-label="CrowFilm wird geladen">
+  <div id="site-loader" class="site-loader" role="status" aria-label="CrowLog wird geladen">
     <div class="site-loader-content">
-      <img class="loader-logo" src="Logo_2.png" alt="Crow Film Logo" />
+      <img class="loader-logo" src="Logo_2.png" alt="CrowLog Logo" />
       <div class="loader-progress" aria-hidden="true"><span></span></div>
     </div>
   </div>
 
   <!-- Schlanke Top-Leiste für Theme-Umschaltung (nur Icon) -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-end">
+    <a href="crowlog_app_beschreibung.html" class="btn-icon mr-2" title="CrowLog App-Beschreibung" aria-label="CrowLog App-Beschreibung öffnen">
+      <span aria-hidden="true">i</span>
+    </a>
     <button id="btn-theme" class="btn-icon" title="Theme wechseln" aria-label="Dark/Light Mode wechseln"></button>
   </div>
 
@@ -340,7 +344,7 @@
         <img
           id="brand-logo"
           src="Logo_2.png"
-          alt="Crow Film Logo"
+          alt="CrowLog Logo"
           class="w-20 h-20 rounded-2xl object-cover shrink-0"
           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
         />
@@ -358,7 +362,7 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Crow Film – Projektstruktur &amp; Code-Hub</h1>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">CrowLog – Projektstruktur &amp; Code-Hub</h1>
           <p class="text-sm mt-0.5" style="color: var(--muted);">
             Night Stories from a Crow’s Perch · Offline-PWA, Blender 4.5 LTS
           </p>
@@ -408,7 +412,7 @@
     </div>
 
     <footer class="mt-8 border-t pt-5 text-center text-sm" style="border-color: var(--border); color: var(--muted);">
-      CrowFilm Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert
+      CrowLog Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert
     </footer>
   </div>
 
@@ -1554,7 +1558,7 @@ export function createConsentRecord({ id, role, status = 'pending' }) {
         desc: "JSON Schema Draft-07 für den gesamten PWA-Logbook-Export (additionalProperties: false)",
         content: `{
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "CrowFilmProjectExport",
+  "title": "CrowLogProjectExport",
   "type": "object",
   "additionalProperties": false,
   "required": ["project", "version", "exportedAt", "checklist", "takes", "consents"],
@@ -1593,7 +1597,7 @@ export function createConsentRecord({ id, role, status = 'pending' }) {
         desc: "JSON Schema für Take-Objekte (exakt 8 Felder inkl. notes-String & Asset-Regex)",
         content: `{
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "CrowFilmTakeLog",
+  "title": "CrowLogTakeLog",
   "type": "object",
   "additionalProperties": false,
   "required": ["assetName", "scene", "shot", "track", "tool", "qaStatus", "facePx", "notes"],

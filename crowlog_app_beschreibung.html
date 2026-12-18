@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrowLog-APP Beschreibung</title>
+  <link rel="icon" type="image/png" href="Logo_2.png" />
+  <link rel="apple-touch-icon" href="Logo_2.png" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #14171d;
+      --surface-2: #1c2028;
+      --border: #2a2f3a;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --amber: #e69d3b;
+      --amber-muted: #c5a880;
+      --amber-soft: rgba(230, 157, 59, 0.14);
+      --ok: #6bbf8a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #eceff4;
+      --border: #d0d5dd;
+      --text: #15181e;
+      --muted: #525866;
+      --amber: #b86c08;
+      --amber-muted: #8a5a18;
+      --amber-soft: rgba(184, 108, 8, 0.12);
+      --ok: #1d7a42;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .surface-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .feature-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .feature-card:hover {
+      border-color: var(--amber-muted);
+      transform: translateY(-2px);
+    }
+
+    .btn-icon {
+      background-color: var(--surface-2);
+      color: var(--amber);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-icon:hover {
+      border-color: var(--amber);
+      background-color: var(--amber-soft);
+    }
+
+    .btn-amber {
+      background-color: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+      border-radius: 8px;
+      padding: 0.5rem 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .btn-amber:hover {
+      background-color: rgba(230, 157, 59, 0.24);
+    }
+
+    .badge-pill {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      color: var(--amber-muted);
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      background-color: var(--surface-2);
+      border: 1px solid var(--amber);
+      color: var(--text);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Top-Leiste mit kleinem Dark/Light-Mode-Icon -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-end">
+    <button id="btn-theme" class="btn-icon" title="Theme wechseln" aria-label="Dark/Light Mode wechseln"></button>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-4 pb-16 space-y-6">
+    <!-- App-Store Hero Header -->
+    <header class="surface-card p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-6">
+        <img
+          src="Logo_2.png"
+          alt="CrowLog Logo"
+          class="w-24 h-24 rounded-3xl object-contain shrink-0"
+          onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
+        />
+        <div
+          id="logo-fallback"
+          style="display:none; border-color: var(--amber); background: #0c0d10;"
+          class="w-24 h-24 rounded-3xl border shrink-0 items-center justify-center"
+          aria-hidden="true"
+        >
+          <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="24" stroke="#e69d3b" stroke-width="2.5" stroke-opacity="0.85" />
+            <circle cx="32" cy="32" r="14" stroke="#c5a880" stroke-width="1.5" stroke-opacity="0.6" />
+            <path d="M18 36H46M32 36V48M27 48H37" stroke="#e69d3b" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M24 31C26 24 33 20 40 21C42 21.5 44 23 45 25L41 26C38 29 33 32 24 31Z" fill="#e69d3b" />
+          </svg>
+        </div>
+
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="badge-pill">OFFLINE-PWA</span>
+            <span class="badge-pill">100 % LOKAL</span>
+            <span class="badge-pill">DSGVO-KONFORM</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">CrowLog-APP Beschreibung</h1>
+          <p class="text-sm sm:text-base mt-1.5" style="color: var(--muted);">
+            Dein Offline-Produktionslogbuch für Hybrid-Dreh, KI-Pipeline und QA-Sicherung – maßgeschneidert für <strong style="color: var(--text);">Crow Film</strong>.
+          </p>
+        </div>
+      </div>
+
+      <p class="mt-6 text-sm sm:text-base leading-relaxed" style="color: var(--text);">
+        <strong>CrowLog</strong> läuft direkt im Browser, funktioniert am Set komplett <strong>ohne Internetverbindung</strong> und speichert alle Daten ausschließlich lokal auf deinem Gerät – ohne Cloud-Zwang, ohne Tracking und ohne Account.
+      </p>
+    </header>
+
+    <!-- Hauptfunktionen -->
+    <section>
+      <h2 class="text-xs font-semibold uppercase tracking-widest mb-3 px-1" style="color: var(--amber);">
+        Die wichtigsten Funktionen
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <article class="feature-card p-5">
+          <h3 class="text-base font-semibold mb-1.5">Szenen &amp; Stammdaten</h3>
+          <p class="text-sm" style="color: var(--muted);">
+            Alle Schauplätze und Tracks (<code>RES</code> / <code>FLM</code>) sind übersichtlich mit Kamera- und Pipeline-Vorgaben hinterlegt.
+          </p>
+        </article>
+
+        <article class="feature-card p-5">
+          <h3 class="text-base font-semibold mb-1.5">Interaktive Checklisten</h3>
+          <p class="text-sm" style="color: var(--muted);">
+            Geführte Listen für Pre-Call, Scan-Setups, Grey-Screen-Aufnahmen, 3-2-1-Backups und die Übergabe in die Postproduktion.
+          </p>
+        </article>
+
+        <article class="feature-card p-5">
+          <h3 class="text-base font-semibold mb-1.5">Präziser Take-Logger</h3>
+          <p class="text-sm" style="color: var(--muted);">
+            Erzeugt automatisch fehlerfreie Dateinamen. Für KI-Läufe werden <code>seed</code>, <code>lora</code>, <code>epoch</code> und <code>w</code> strukturiert dokumentiert.
+          </p>
+        </article>
+
+        <article class="feature-card p-5">
+          <h3 class="text-base font-semibold mb-1.5">Integriertes QA-Gate</h3>
+          <p class="text-sm" style="color: var(--muted);">
+            Warnt sofort bei Regelverstößen – z. B. wenn ein Dialog-Take unter <code>500 px</code> Gesichtshöhe liegt oder eine Pflichtvorgabe verletzt wird.
+          </p>
+        </article>
+
+        <article class="feature-card p-5">
+          <h3 class="text-base font-semibold mb-1.5">Consent-Vault</h3>
+          <p class="text-sm" style="color: var(--muted);">
+            Verwaltet Einwilligungen ausschließlich über pseudonyme IDs (<code>SI-01</code>, <code>SI-02</code>, …). Klarnamen und Unterschriften bleiben außerhalb der App.
+          </p>
+        </article>
+
+        <article class="feature-card p-5">
+          <h3 class="text-base font-semibold mb-1.5">Sauberer Export &amp; Import</h3>
+          <p class="text-sm" style="color: var(--muted);">
+            Ein Klick genügt für <strong>JSON</strong> (Logbook), <strong>CSV</strong> (Excel/Sheets) oder <strong>Markdown-Tabelle</strong> – abgestimmt auf die Python-Prüfskripte.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Warum CrowLog & Technische Eckdaten -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="surface-card p-6">
+        <h2 class="text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--amber);">
+          Warum CrowLog?
+        </h2>
+        <ul class="space-y-2.5 text-sm" style="color: var(--text);">
+          <li><strong>Offline-first:</strong> Läuft dank Service Worker zuverlässig in Tiefgaragen, an Nachtdrehorten oder im Funkloch.</li>
+          <li><strong>Lokal &amp; privat:</strong> Alle Einträge bleiben in deinem Browser (<code>localStorage</code>). Keine externen Server.</li>
+        </ul>
+      </div>
+
+      <div class="surface-card p-6">
+        <h2 class="text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--amber);">
+          Technische Eckdaten
+        </h2>
+        <dl class="space-y-2.5 text-sm">
+          <div class="flex justify-between gap-4 border-b pb-2" style="border-color: var(--border);">
+            <dt style="color: var(--muted);">Plattform</dt>
+            <dd class="font-medium text-right">PWA (Desktop, Tablet, Smartphone)</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b pb-2" style="border-color: var(--border);">
+            <dt style="color: var(--muted);">Offline-Speicher</dt>
+            <dd class="font-medium text-right">Service Worker + <code>localStorage</code></dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b pb-2" style="border-color: var(--border);">
+            <dt style="color: var(--muted);">Schnittstellen</dt>
+            <dd class="font-medium text-right">JSON, CSV &amp; Markdown</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt style="color: var(--muted);">Validierung</dt>
+            <dd class="font-medium text-right"><code>check_bridge_assets.py</code> &amp; <code>validate_pipeline_bridge.py</code></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <footer class="mt-8 border-t pt-5 text-center text-sm" style="border-color: var(--border); color: var(--muted);">
+      CrowLog Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Kopiert</div>
+
+  <script>
+    const themeBtn = document.getElementById("btn-theme");
+
+    const SUN_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+    const MOON_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      themeBtn.innerHTML = isDark ? SUN_ICON : MOON_ICON;
+      themeBtn.title = isDark ? "Zu Light Mode wechseln" : "Zu Dark Mode wechseln";
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+      updateThemeIcon();
+    });
+
+    updateThemeIcon();
+  </script>
+</body>
+</html>

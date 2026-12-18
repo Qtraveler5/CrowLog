@@ -1,8 +1,10 @@
-# Crow Film – Projektstruktur & Code-Hub
+# CrowLog – Projektstruktur & Code-Hub
 
 ## Live ansehen
 
-[Crow Film auf GitHub Pages](https://qtraveler5.github.io/CrowFilm/)
+[CrowLog auf GitHub Pages](https://qtraveler5.github.io/CrowFilm/)
+
+Die [CrowLog-App-Beschreibung](https://qtraveler5.github.io/CrowFilm/crowlog_app_beschreibung.html) ist über den Info-Button oben rechts erreichbar.
 
 ## Inhalt
 
