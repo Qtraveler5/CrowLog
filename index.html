@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.addEventListener("pageshow", () => window.scrollTo(0, 0));
+    const savedTheme = localStorage.getItem("crowlog-theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.dataset.theme = savedTheme;
+    }
+  </script>
   <title>CrowLog – Projektstruktur &amp; Code-Hub</title>
   <link rel="icon" type="image/jpeg" href="Logo.jpeg" />
   <link rel="apple-touch-icon" href="Logo.jpeg" />
@@ -90,6 +98,11 @@
     }
     .btn-amber:hover {
       background-color: rgba(230, 157, 59, 0.24);
+    }
+
+    .card-action {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.75rem;
     }
 
     .btn-icon {
@@ -278,10 +291,23 @@
       gap: 1.5rem;
     }
     .loader-logo {
-      width: 112px;
-      height: 112px;
-      object-fit: cover;
-      border-radius: 1.25rem;
+      width: 168px;
+      height: 168px;
+      object-fit: contain;
+      border: 0;
+      background: transparent;
+    }
+    #brand-logo,
+    #logo-fallback {
+      width: 104px;
+      height: 104px;
+    }
+    #brand-logo {
+      object-fit: contain;
+      border: 0;
+      outline: 0;
+      box-shadow: none;
+      background: transparent;
     }
     .loader-progress {
       width: 100%;
@@ -342,16 +368,16 @@
           id="brand-logo"
           src="Logo.jpeg"
           alt="CrowLog Logo"
-          class="w-20 h-20 rounded-2xl object-cover shrink-0"
+          class="rounded-2xl shrink-0"
           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
         />
         <div
           id="logo-fallback"
-          style="display:none; border-color: var(--amber); background: #0c0d10;"
-          class="w-20 h-20 rounded-2xl border shrink-0 items-center justify-center"
+          style="display:none;"
+          class="rounded-2xl shrink-0 items-center justify-center"
           aria-hidden="true"
         >
-          <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
             <circle cx="32" cy="32" r="24" stroke="#e69d3b" stroke-width="2.5" stroke-opacity="0.85" />
             <circle cx="32" cy="32" r="14" stroke="#c5a880" stroke-width="1.5" stroke-opacity="0.6" />
             <path d="M18 36H46M32 36V48M27 48H37" stroke="#e69d3b" stroke-width="2.5" stroke-linecap="round" />
@@ -370,8 +396,6 @@
         <a href="crowlog_app_beschreibung.html" class="btn-icon" title="CrowLog App-Beschreibung" aria-label="CrowLog App-Beschreibung öffnen">
           <span aria-hidden="true">i</span>
         </a>
-        <button id="btn-expand-all" class="btn-neutral">Alle öffnen</button>
-        <button id="btn-collapse-all" class="btn-neutral">Alle einklappen</button>
       </div>
     </header>
 
@@ -397,7 +421,10 @@
 
     <!-- Zweispaltiges Hauptlayout -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Linke Sidebar: Strukturbaum -->
+      <!-- Dateiliste -->
+      <main id="file-list" class="lg:col-span-8 flex flex-col gap-3"></main>
+
+      <!-- Rechte Sidebar: Strukturbaum -->
       <aside class="lg:col-span-4 surface-card p-4 lg:sticky lg:top-4">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-xs font-semibold uppercase tracking-widest" style="color: var(--amber);">Projektstrukturbaum</h2>
@@ -406,13 +433,10 @@
         <pre id="tree-view" class="tree-block"></pre>
         <button id="btn-copy-tree" class="btn-amber w-full mt-4">Strukturbaum kopieren</button>
       </aside>
-
-      <!-- Rechte Hauptspalte: Alle Dateien als aufklappbare Karten -->
-      <main id="file-list" class="lg:col-span-8 flex flex-col gap-3"></main>
     </div>
 
     <footer class="mt-8 border-t pt-5 text-center text-sm" style="border-color: var(--border); color: var(--muted);">
-      CrowLog Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert • SomeraLab 2026
+      CrowLog Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert • Qtraveler5
     </footer>
   </div>
 
@@ -2317,7 +2341,7 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
         actions.className = "flex gap-2 shrink-0";
 
         const btnToggle = document.createElement("button");
-        btnToggle.className = "btn-neutral";
+        btnToggle.className = "btn-neutral card-action";
         btnToggle.textContent = "Öffnen";
         btnToggle.addEventListener("click", () => {
           card.classList.toggle("collapsed");
@@ -2325,7 +2349,7 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
         });
 
         const btnCopy = document.createElement("button");
-        btnCopy.className = "btn-amber";
+        btnCopy.className = "btn-amber card-action";
         btnCopy.textContent = "Kopieren";
         btnCopy.addEventListener("click", () => copyText(file.content, file.path));
 
@@ -2353,23 +2377,10 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
     searchInput.addEventListener("input", renderFiles);
     document.getElementById("btn-copy-tree").addEventListener("click", () => copyText(TREE_TEXT, "Projektstrukturbaum"));
 
-    document.getElementById("btn-collapse-all").addEventListener("click", () => {
-      document.querySelectorAll(".card").forEach((c) => {
-        c.classList.add("collapsed");
-        c.querySelector(".btn-neutral").textContent = "Öffnen";
-      });
-    });
-
-    document.getElementById("btn-expand-all").addEventListener("click", () => {
-      document.querySelectorAll(".card").forEach((c) => {
-        c.classList.remove("collapsed");
-        c.querySelector(".btn-neutral").textContent = "Einklappen";
-      });
-    });
-
     document.getElementById("btn-theme").addEventListener("click", () => {
       const html = document.documentElement;
       html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("crowlog-theme", html.dataset.theme);
       updateThemeIcon();
     });
 
