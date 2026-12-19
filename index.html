@@ -125,9 +125,9 @@
     }
 
     .btn-info {
-      background-color: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
+      background-color: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-muted);
       border-radius: 9999px;
       width: 24px;
       height: 24px;
@@ -274,29 +274,6 @@
       border-color: var(--amber);
     }
 
-    .site-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: grid;
-      place-items: center;
-      background: var(--bg);
-      animation: site-loader-dismiss 0.25s ease 1s forwards;
-    }
-    .site-loader-content {
-      display: flex;
-      width: min(80vw, 260px);
-      flex-direction: column;
-      align-items: center;
-      gap: 1.5rem;
-    }
-    .loader-logo {
-      width: 168px;
-      height: 168px;
-      object-fit: contain;
-      border: 0;
-      background: transparent;
-    }
     #brand-logo,
     #logo-fallback {
       width: 104px;
@@ -308,32 +285,6 @@
       outline: 0;
       box-shadow: none;
       background: transparent;
-    }
-    .loader-progress {
-      width: 100%;
-      height: 3px;
-      overflow: hidden;
-      border-radius: 9999px;
-      background: var(--surface-2);
-    }
-    .loader-progress span {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border-radius: inherit;
-      background: var(--amber);
-      transform: scaleX(0);
-      transform-origin: left;
-      animation: loader-progress-fill 1s ease-out forwards;
-    }
-    @keyframes loader-progress-fill {
-      to { transform: scaleX(1); }
-    }
-    @keyframes site-loader-dismiss {
-      to {
-        opacity: 0;
-        visibility: hidden;
-      }
     }
     .back-to-top {
       position: fixed;
@@ -348,13 +299,6 @@
   </style>
 </head>
 <body>
-  <div id="site-loader" class="site-loader" role="status" aria-label="CrowLog wird geladen">
-    <div class="site-loader-content">
-      <img class="loader-logo" src="Logo.jpeg" alt="CrowLog Logo" />
-      <div class="loader-progress" aria-hidden="true"><span></span></div>
-    </div>
-  </div>
-
   <!-- Schlanke Top-Leiste für Theme-Umschaltung (nur Icon) -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-end">
     <button id="btn-theme" class="btn-icon" title="Theme wechseln" aria-label="Dark/Light Mode wechseln"></button>
@@ -392,7 +336,7 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 shrink-0 md:self-start">
+      <div class="flex flex-wrap items-center gap-2 shrink-0 self-end md:self-start">
         <a href="crowlog_app_beschreibung.html" class="btn-icon" title="CrowLog App-Beschreibung" aria-label="CrowLog App-Beschreibung öffnen">
           <span aria-hidden="true">i</span>
         </a>
@@ -436,7 +380,7 @@
     </div>
 
     <footer class="mt-8 border-t pt-5 text-center text-sm" style="border-color: var(--border); color: var(--muted);">
-      CrowLog Projekt-Blueprint • 100 % Lokal &amp; DSGVO-orientiert • Qtraveler5
+      CrowLog Projekt-Blueprint • Qtraveler5
     </footer>
   </div>
 
