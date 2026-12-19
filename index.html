@@ -12,8 +12,8 @@
     }
   </script>
   <title>CrowLog – Projektstruktur &amp; Code-Hub</title>
-  <link rel="icon" type="image/jpeg" href="Logo.jpeg" />
-  <link rel="apple-touch-icon" href="Logo.jpeg" />
+  <link id="site-favicon" rel="icon" type="image/jpeg" href="Logo-01.jpeg" />
+  <link id="site-touch-icon" rel="apple-touch-icon" href="Logo-01.jpeg" />
   <!-- Tailwind CSS für responsives Layout & Typografie -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -274,17 +274,22 @@
       border-color: var(--amber);
     }
 
-    #brand-logo,
+    .brand-logo,
     #logo-fallback {
       width: 104px;
       height: 104px;
     }
-    #brand-logo {
+    .brand-logo {
+      display: none;
       object-fit: contain;
       border: 0;
       outline: 0;
       box-shadow: none;
       background: transparent;
+    }
+    html[data-theme="dark"] #brand-logo-dark,
+    html[data-theme="light"] #brand-logo-light {
+      display: block;
     }
     .back-to-top {
       position: fixed;
@@ -309,10 +314,17 @@
     <header class="surface-card p-5 mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div class="flex items-center gap-4 min-w-0">
         <img
-          id="brand-logo"
-          src="Logo.jpeg"
+          id="brand-logo-dark"
+          src="Logo-01.jpeg"
           alt="CrowLog Logo"
-          class="rounded-2xl shrink-0"
+          class="brand-logo rounded-2xl shrink-0"
+          onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
+        />
+        <img
+          id="brand-logo-light"
+          src="Logo-02.jpeg"
+          alt="CrowLog Logo"
+          class="brand-logo rounded-2xl shrink-0"
           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
         />
         <div
@@ -419,7 +431,8 @@
     const TREE_TEXT = `crow-film-app/
 ├── .gitignore
 ├── README.md
-├── Logo.jpeg
+├── Logo-01.jpeg
+├── Logo-02.jpeg
 ├── public/
 │   ├── manifest.json
 │   ├── sw.js
@@ -2184,6 +2197,9 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
       const isDark = document.documentElement.dataset.theme === "dark";
       themeBtn.innerHTML = isDark ? SUN_ICON : MOON_ICON;
       themeBtn.title = isDark ? "Zu Light Mode wechseln" : "Zu Dark Mode wechseln";
+      const logoPath = isDark ? "Logo-01.jpeg" : "Logo-02.jpeg";
+      document.getElementById("site-favicon").href = logoPath;
+      document.getElementById("site-touch-icon").href = logoPath;
     }
 
     function openInfoModal(file) {

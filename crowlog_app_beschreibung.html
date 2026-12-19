@@ -12,8 +12,8 @@
     }
   </script>
   <title>CrowLog-APP Beschreibung</title>
-  <link rel="icon" type="image/jpeg" href="Logo.jpeg" />
-  <link rel="apple-touch-icon" href="Logo.jpeg" />
+  <link id="site-favicon" rel="icon" type="image/jpeg" href="Logo-01.jpeg" />
+  <link id="site-touch-icon" rel="apple-touch-icon" href="Logo-01.jpeg" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -70,11 +70,16 @@
       height: 125px;
     }
     .description-logo {
+      display: none;
       object-fit: contain;
       border: 0;
       outline: 0;
       box-shadow: none;
       background: transparent;
+    }
+    html[data-theme="dark"] #description-logo-dark,
+    html[data-theme="light"] #description-logo-light {
+      display: block;
     }
 
     .feature-card {
@@ -166,7 +171,15 @@
     <header class="surface-card p-6 sm:p-8">
       <div class="flex flex-col sm:flex-row sm:items-center gap-6">
         <img
-          src="Logo.jpeg"
+          id="description-logo-dark"
+          src="Logo-01.jpeg"
+          alt="CrowLog Logo"
+          class="description-logo rounded-3xl shrink-0"
+          onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
+        />
+        <img
+          id="description-logo-light"
+          src="Logo-02.jpeg"
           alt="CrowLog Logo"
           class="description-logo rounded-3xl shrink-0"
           onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
@@ -311,6 +324,9 @@
       const isDark = document.documentElement.dataset.theme === "dark";
       themeBtn.innerHTML = isDark ? SUN_ICON : MOON_ICON;
       themeBtn.title = isDark ? "Zu Light Mode wechseln" : "Zu Dark Mode wechseln";
+      const logoPath = isDark ? "Logo-01.jpeg" : "Logo-02.jpeg";
+      document.getElementById("site-favicon").href = logoPath;
+      document.getElementById("site-touch-icon").href = logoPath;
     }
 
     themeBtn.addEventListener("click", () => {
