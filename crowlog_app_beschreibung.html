@@ -10,6 +10,10 @@
     if (savedTheme === "light" || savedTheme === "dark") {
       document.documentElement.dataset.theme = savedTheme;
     }
+    const savedLanguage = localStorage.getItem("crowlog-language");
+    if (savedLanguage === "en" || savedLanguage === "de") {
+      document.documentElement.lang = savedLanguage;
+    }
   </script>
   <title>CrowLog-APP Beschreibung</title>
   <link id="site-favicon" rel="icon" type="image/jpeg" href="Logo-01.jpeg" />
@@ -111,6 +115,30 @@
       background-color: var(--amber-soft);
     }
 
+    .locale-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+    }
+    .locale-button {
+      min-width: 34px;
+      height: 28px;
+      padding: 0 0.45rem;
+      border: 0;
+      border-radius: 9999px;
+      background: transparent;
+      color: var(--muted);
+      font: 600 0.72rem var(--sans);
+      cursor: pointer;
+    }
+    .locale-button.active {
+      background-color: var(--amber-soft);
+      color: var(--amber);
+    }
+
     .btn-amber {
       background-color: var(--amber-soft);
       color: var(--amber);
@@ -161,8 +189,12 @@
   </style>
 </head>
 <body>
-  <!-- Top-Leiste mit kleinem Dark/Light-Mode-Icon -->
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-end">
+  <!-- Top bar for language and theme selection -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-between items-center gap-2">
+    <div class="locale-switch" role="group" aria-label="Sprache / Language">
+      <button id="btn-language-de" class="locale-button" type="button" aria-pressed="true">DE</button>
+      <button id="btn-language-en" class="locale-button" type="button" aria-pressed="false">EN</button>
+    </div>
     <button id="btn-theme" class="btn-icon" title="Theme wechseln" aria-label="Dark/Light Mode wechseln"></button>
   </div>
 
@@ -201,65 +233,65 @@
         <div class="flex-1 min-w-0">
           <div class="flex flex-wrap items-center gap-2 mb-2">
             <span class="badge-pill">OFFLINE-PWA</span>
-            <span class="badge-pill">100 % LOKAL</span>
-            <span class="badge-pill">DSGVO-KONFORM</span>
+            <span class="badge-pill" data-en="100% LOCAL">100 % LOKAL</span>
+            <span class="badge-pill" data-en="GDPR COMPLIANT">DSGVO-KONFORM</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">CrowLog-APP Beschreibung</h1>
-          <p class="text-sm sm:text-base mt-1.5" style="color: var(--muted);">
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight" data-en="CrowLog app description">CrowLog-APP Beschreibung</h1>
+          <p class="text-sm sm:text-base mt-1.5" style="color: var(--muted);" data-en-html="Your offline production logbook for hybrid shoots, AI pipelines and QA - tailored to <strong style=&quot;color: var(--text);&quot;>Crow Film</strong>.">
             Dein Offline-Produktionslogbuch für Hybrid-Dreh, KI-Pipeline und QA-Sicherung – maßgeschneidert für <strong style="color: var(--text);">Crow Film</strong>.
           </p>
         </div>
       </div>
 
-      <p class="mt-6 text-sm sm:text-base leading-relaxed" style="color: var(--text);">
+      <p class="mt-6 text-sm sm:text-base leading-relaxed" style="color: var(--text);" data-en-html="<strong>CrowLog</strong> runs directly in your browser, works on set entirely <strong>without an internet connection</strong> and stores all data locally on your device - no cloud dependency, tracking or account required.">
         <strong>CrowLog</strong> läuft direkt im Browser, funktioniert am Set komplett <strong>ohne Internetverbindung</strong> und speichert alle Daten ausschließlich lokal auf deinem Gerät – ohne Cloud-Zwang, ohne Tracking und ohne Account.
       </p>
     </header>
 
     <!-- Hauptfunktionen -->
     <section>
-      <h2 class="text-xs font-semibold uppercase tracking-widest mb-3 px-1" style="color: var(--amber);">
+      <h2 class="text-xs font-semibold uppercase tracking-widest mb-3 px-1" style="color: var(--amber);" data-en="Key features">
         Die wichtigsten Funktionen
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <article class="feature-card p-5">
-          <h3 class="text-base font-semibold mb-1.5">Szenen &amp; Stammdaten</h3>
-          <p class="text-sm" style="color: var(--muted);">
+          <h3 class="text-base font-semibold mb-1.5" data-en="Scenes &amp; master data">Szenen &amp; Stammdaten</h3>
+          <p class="text-sm" style="color: var(--muted);" data-en-html="Locations and tracks (<code>RES</code> / <code>FLM</code>) are organized with camera and pipeline requirements.">
             Alle Schauplätze und Tracks (<code>RES</code> / <code>FLM</code>) sind übersichtlich mit Kamera- und Pipeline-Vorgaben hinterlegt.
           </p>
         </article>
 
         <article class="feature-card p-5">
-          <h3 class="text-base font-semibold mb-1.5">Interaktive Checklisten</h3>
-          <p class="text-sm" style="color: var(--muted);">
+          <h3 class="text-base font-semibold mb-1.5" data-en="Interactive checklists">Interaktive Checklisten</h3>
+          <p class="text-sm" style="color: var(--muted);" data-en="Guided lists for pre-call, scan setups, grey-screen recordings, 3-2-1 backups and handover to post-production.">
             Geführte Listen für Pre-Call, Scan-Setups, Grey-Screen-Aufnahmen, 3-2-1-Backups und die Übergabe in die Postproduktion.
           </p>
         </article>
 
         <article class="feature-card p-5">
-          <h3 class="text-base font-semibold mb-1.5">Präziser Take-Logger</h3>
-          <p class="text-sm" style="color: var(--muted);">
+          <h3 class="text-base font-semibold mb-1.5" data-en="Precise take logger">Präziser Take-Logger</h3>
+          <p class="text-sm" style="color: var(--muted);" data-en-html="Automatically creates error-free filenames. AI runs record <code>seed</code>, <code>lora</code>, <code>epoch</code> and <code>w</code> in a structured format.">
             Erzeugt automatisch fehlerfreie Dateinamen. Für KI-Läufe werden <code>seed</code>, <code>lora</code>, <code>epoch</code> und <code>w</code> strukturiert dokumentiert.
           </p>
         </article>
 
         <article class="feature-card p-5">
-          <h3 class="text-base font-semibold mb-1.5">Integriertes QA-Gate</h3>
-          <p class="text-sm" style="color: var(--muted);">
+          <h3 class="text-base font-semibold mb-1.5" data-en="Integrated QA gate">Integriertes QA-Gate</h3>
+          <p class="text-sm" style="color: var(--muted);" data-en-html="Flags rule violations immediately - for example, dialogue takes with a face height below <code>500 px</code> or any unmet requirement.">
             Warnt sofort bei Regelverstößen – z. B. wenn ein Dialog-Take unter <code>500 px</code> Gesichtshöhe liegt oder eine Pflichtvorgabe verletzt wird.
           </p>
         </article>
 
         <article class="feature-card p-5">
-          <h3 class="text-base font-semibold mb-1.5">Consent-Vault</h3>
-          <p class="text-sm" style="color: var(--muted);">
+          <h3 class="text-base font-semibold mb-1.5" data-en="Consent vault">Consent-Vault</h3>
+          <p class="text-sm" style="color: var(--muted);" data-en-html="Manages consent using pseudonymous IDs only (<code>SI-01</code>, <code>SI-02</code>, ...). Real names and signatures are kept outside the app.">
             Verwaltet Einwilligungen ausschließlich über pseudonyme IDs (<code>SI-01</code>, <code>SI-02</code>, …). Klarnamen und Unterschriften bleiben außerhalb der App.
           </p>
         </article>
 
         <article class="feature-card p-5">
-          <h3 class="text-base font-semibold mb-1.5">Sauberer Export &amp; Import</h3>
-          <p class="text-sm" style="color: var(--muted);">
+          <h3 class="text-base font-semibold mb-1.5" data-en="Easy export &amp; import">Sauberer Export &amp; Import</h3>
+          <p class="text-sm" style="color: var(--muted);" data-en-html="Export a <strong>JSON</strong> logbook, <strong>CSV</strong> for Excel/Sheets or a <strong>Markdown table</strong> in one click - ready for the Python validation scripts.">
             Ein Klick genügt für <strong>JSON</strong> (Logbook), <strong>CSV</strong> (Excel/Sheets) oder <strong>Markdown-Tabelle</strong> – abgestimmt auf die Python-Prüfskripte.
           </p>
         </article>
@@ -269,34 +301,34 @@
     <!-- Warum CrowLog & Technische Eckdaten -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="surface-card p-6">
-        <h2 class="text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--amber);">
+        <h2 class="text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--amber);" data-en="Why CrowLog?">
           Warum CrowLog?
         </h2>
         <ul class="space-y-2.5 text-sm" style="color: var(--text);">
-          <li><strong>Offline-first:</strong> Läuft dank Service Worker zuverlässig in Tiefgaragen, an Nachtdrehorten oder im Funkloch.</li>
-          <li><strong>Lokal &amp; privat:</strong> Alle Einträge bleiben in deinem Browser (<code>localStorage</code>). Keine externen Server.</li>
+          <li data-en-html="<strong>Offline-first:</strong> Works reliably thanks to the service worker, even in underground garages, night locations or areas without reception."><strong>Offline-first:</strong> Läuft dank Service Worker zuverlässig in Tiefgaragen, an Nachtdrehorten oder im Funkloch.</li>
+          <li data-en-html="<strong>Local &amp; private:</strong> All entries stay in your browser (<code>localStorage</code>). No external servers."><strong>Lokal &amp; privat:</strong> Alle Einträge bleiben in deinem Browser (<code>localStorage</code>). Keine externen Server.</li>
         </ul>
       </div>
 
       <div class="surface-card p-6">
-        <h2 class="text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--amber);">
+        <h2 class="text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--amber);" data-en="Technical details">
           Technische Eckdaten
         </h2>
         <dl class="space-y-2.5 text-sm">
           <div class="flex justify-between gap-4 border-b pb-2" style="border-color: var(--border);">
-            <dt style="color: var(--muted);">Plattform</dt>
-            <dd class="font-medium text-right">PWA (Desktop, Tablet, Smartphone)</dd>
+            <dt style="color: var(--muted);" data-en="Platform">Plattform</dt>
+            <dd class="font-medium text-right" data-en="PWA (desktop, tablet, smartphone)">PWA (Desktop, Tablet, Smartphone)</dd>
           </div>
           <div class="flex justify-between gap-4 border-b pb-2" style="border-color: var(--border);">
-            <dt style="color: var(--muted);">Offline-Speicher</dt>
+            <dt style="color: var(--muted);" data-en="Offline storage">Offline-Speicher</dt>
             <dd class="font-medium text-right">Service Worker + <code>localStorage</code></dd>
           </div>
           <div class="flex justify-between gap-4 border-b pb-2" style="border-color: var(--border);">
-            <dt style="color: var(--muted);">Schnittstellen</dt>
+            <dt style="color: var(--muted);" data-en="Formats">Schnittstellen</dt>
             <dd class="font-medium text-right">JSON, CSV &amp; Markdown</dd>
           </div>
           <div class="flex justify-between gap-4">
-            <dt style="color: var(--muted);">Validierung</dt>
+            <dt style="color: var(--muted);" data-en="Validation">Validierung</dt>
             <dd class="font-medium text-right"><code>check_bridge_assets.py</code> &amp; <code>validate_pipeline_bridge.py</code></dd>
           </div>
         </dl>
@@ -304,15 +336,15 @@
     </section>
 
     <div class="pt-4">
-      <button id="btn-back" type="button" class="btn-amber">Zurück</button>
+      <button id="btn-back" type="button" class="btn-amber" data-en="Back">Zurück</button>
     </div>
 
     <footer class="mt-8 border-t pt-5 text-center text-sm" style="border-color: var(--border); color: var(--muted);">
-      CrowLog Projekt-Blueprint • Qtraveler5
+      <span data-en="CrowLog project blueprint • Qtraveler5">CrowLog Projekt-Blueprint • Qtraveler5</span>
     </footer>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite">Kopiert</div>
+  <div id="toast" class="toast" role="status" aria-live="polite" data-en="Copied">Kopiert</div>
 
   <script>
     const themeBtn = document.getElementById("btn-theme");
@@ -323,11 +355,42 @@
     function updateThemeIcon() {
       const isDark = document.documentElement.dataset.theme === "dark";
       themeBtn.innerHTML = isDark ? SUN_ICON : MOON_ICON;
-      themeBtn.title = isDark ? "Zu Light Mode wechseln" : "Zu Dark Mode wechseln";
+      themeBtn.title = document.documentElement.lang === "en"
+        ? (isDark ? "Switch to light mode" : "Switch to dark mode")
+        : (isDark ? "Zu Light Mode wechseln" : "Zu Dark Mode wechseln");
+      themeBtn.setAttribute("aria-label", themeBtn.title);
       const logoPath = isDark ? "Logo-01.jpeg" : "Logo-02.jpeg";
       document.getElementById("site-favicon").href = logoPath;
       document.getElementById("site-touch-icon").href = logoPath;
     }
+
+    function setSiteLanguage(language) {
+      const currentLanguage = language === "en" ? "en" : "de";
+      document.documentElement.lang = currentLanguage;
+      localStorage.setItem("crowlog-language", currentLanguage);
+      document.title = currentLanguage === "en" ? "CrowLog app description" : "CrowLog-APP Beschreibung";
+
+      document.querySelectorAll("[data-en], [data-en-html]").forEach((element) => {
+        const isHtml = element.hasAttribute("data-en-html");
+        const property = isHtml ? "innerHTML" : "textContent";
+        const germanKey = isHtml ? "deHtml" : "deText";
+        if (!Object.prototype.hasOwnProperty.call(element.dataset, germanKey)) {
+          element.dataset[germanKey] = element[property];
+        }
+        element[property] = currentLanguage === "en"
+          ? (isHtml ? element.dataset.enHtml : element.dataset.en)
+          : element.dataset[germanKey];
+      });
+
+      document.getElementById("btn-language-de").classList.toggle("active", currentLanguage === "de");
+      document.getElementById("btn-language-en").classList.toggle("active", currentLanguage === "en");
+      document.getElementById("btn-language-de").setAttribute("aria-pressed", String(currentLanguage === "de"));
+      document.getElementById("btn-language-en").setAttribute("aria-pressed", String(currentLanguage === "en"));
+      updateThemeIcon();
+    }
+
+    document.getElementById("btn-language-de").addEventListener("click", () => setSiteLanguage("de"));
+    document.getElementById("btn-language-en").addEventListener("click", () => setSiteLanguage("en"));
 
     themeBtn.addEventListener("click", () => {
       const html = document.documentElement;
@@ -344,7 +407,7 @@
       }
     });
 
-    updateThemeIcon();
+    setSiteLanguage(document.documentElement.lang);
   </script>
 </body>
 </html>

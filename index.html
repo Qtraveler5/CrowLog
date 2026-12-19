@@ -10,6 +10,10 @@
     if (savedTheme === "light" || savedTheme === "dark") {
       document.documentElement.dataset.theme = savedTheme;
     }
+    const savedLanguage = localStorage.getItem("crowlog-language");
+    if (savedLanguage === "en" || savedLanguage === "de") {
+      document.documentElement.lang = savedLanguage;
+    }
   </script>
   <title>CrowLog – Projektstruktur &amp; Code-Hub</title>
   <link id="site-favicon" rel="icon" type="image/jpeg" href="Logo-01.jpeg" />
@@ -103,6 +107,31 @@
     .card-action {
       padding: 0.3rem 0.6rem;
       font-size: 0.75rem;
+    }
+
+    .locale-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+    }
+
+    .locale-button {
+      min-width: 34px;
+      height: 28px;
+      padding: 0 0.45rem;
+      border: 0;
+      border-radius: 9999px;
+      background: transparent;
+      color: var(--muted);
+      font: 600 0.72rem var(--sans);
+      cursor: pointer;
+    }
+    .locale-button.active {
+      background-color: var(--amber-soft);
+      color: var(--amber);
     }
 
     .btn-icon {
@@ -304,8 +333,12 @@
   </style>
 </head>
 <body>
-  <!-- Schlanke Top-Leiste für Theme-Umschaltung (nur Icon) -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-end">
+  <!-- Schlanke Top-Leiste für Sprach- und Theme-Umschaltung -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-1 flex justify-between items-center gap-2">
+    <div class="locale-switch" role="group" aria-label="Sprache / Language">
+      <button id="btn-language-de" class="locale-button" type="button" aria-pressed="true">DE</button>
+      <button id="btn-language-en" class="locale-button" type="button" aria-pressed="false">EN</button>
+    </div>
     <button id="btn-theme" class="btn-icon" title="Theme wechseln" aria-label="Dark/Light Mode wechseln"></button>
   </div>
 
@@ -341,15 +374,15 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">CrowLog – Projektstruktur &amp; Code-Hub</h1>
-          <p class="text-sm mt-0.5" style="color: var(--muted);">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight" data-en="CrowLog – Project Structure &amp; Code Hub">CrowLog – Projektstruktur &amp; Code-Hub</h1>
+          <p class="text-sm mt-0.5" style="color: var(--muted);" data-en="Night Stories from a Crow’s Perch · Offline PWA, Blender 4.5 LTS">
             Night Stories from a Crow’s Perch · Offline-PWA, Blender 4.5 LTS
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0 self-end md:self-start">
-        <a href="crowlog_app_beschreibung.html" class="btn-icon" title="CrowLog App-Beschreibung" aria-label="CrowLog App-Beschreibung öffnen">
+        <a href="crowlog_app_beschreibung.html" class="btn-icon" title="CrowLog App-Beschreibung" aria-label="CrowLog App-Beschreibung öffnen" data-en-title="CrowLog app description" data-en-aria-label="Open CrowLog app description">
           <span aria-hidden="true">i</span>
         </a>
       </div>
@@ -362,6 +395,7 @@
           id="search-input"
           type="search"
           placeholder="Datei, Pfad, Beschreibung oder Code filtern (z. B. export.js, mist, STMap, 589nm, SI-XX)..."
+          data-en-placeholder="Filter files, paths, descriptions or code (e.g. export.js, mist, STMap, 589nm, SI-XX)..."
         />
         <span id="counter-label" class="text-xs font-mono shrink-0" style="color: var(--muted);"></span>
       </div>
@@ -383,26 +417,26 @@
       <!-- Rechte Sidebar: Strukturbaum -->
       <aside class="lg:col-span-4 surface-card p-4 lg:sticky lg:top-4">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-xs font-semibold uppercase tracking-widest" style="color: var(--amber);">Projektstrukturbaum</h2>
-          <span class="badge-ok">31 DATEIEN</span>
+          <h2 class="text-xs font-semibold uppercase tracking-widest" style="color: var(--amber);" data-en="Project structure">Projektstrukturbaum</h2>
+          <span class="badge-ok" data-en="31 FILES">31 DATEIEN</span>
         </div>
         <pre id="tree-view" class="tree-block"></pre>
-        <button id="btn-copy-tree" class="btn-amber w-full mt-4">Strukturbaum kopieren</button>
+        <button id="btn-copy-tree" class="btn-amber w-full mt-4" data-en="Copy project structure">Strukturbaum kopieren</button>
       </aside>
     </div>
 
     <footer class="mt-8 border-t pt-5 text-center text-sm" style="border-color: var(--border); color: var(--muted);">
-      CrowLog Projekt-Blueprint • Qtraveler5
+      <span data-en="CrowLog project blueprint • Qtraveler5">CrowLog Projekt-Blueprint • Qtraveler5</span>
     </footer>
   </div>
 
-  <button id="btn-back-to-top" type="button" class="btn-amber back-to-top" aria-label="Nach oben" title="Nach oben">
+  <button id="btn-back-to-top" type="button" class="btn-amber back-to-top" aria-label="Nach oben" title="Nach oben" data-en-title="Back to top" data-en-aria-label="Back to top">
     <span aria-hidden="true">↑</span>
-    <span>Nach oben</span>
+    <span data-en="Back to top">Nach oben</span>
   </button>
 
   <!-- Toast Benachrichtigung -->
-  <div id="toast" class="toast" role="status" aria-live="polite">Kopiert</div>
+  <div id="toast" class="toast" role="status" aria-live="polite" data-en="Copied">Kopiert</div>
 
   <!-- Info-Modal für Dateierklärungen -->
   <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
@@ -412,15 +446,15 @@
           <code id="info-modal-title" class="text-sm font-semibold" style="color: var(--amber);"></code>
           <p id="info-modal-cat" class="text-xs mt-0.5" style="color: var(--muted);"></p>
         </div>
-        <button id="btn-close-modal" class="btn-neutral py-1 px-2.5 text-xs" aria-label="Schließen">Schließen</button>
+        <button id="btn-close-modal" class="btn-neutral py-1 px-2.5 text-xs" aria-label="Schließen" data-en="Close" data-en-aria-label="Close">Schließen</button>
       </div>
       <div class="space-y-3 text-sm">
         <div>
-          <h3 class="text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--amber-muted);">Zweck &amp; Funktion</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--amber-muted);" data-en="Purpose &amp; function">Zweck &amp; Funktion</h3>
           <p id="info-modal-purpose" style="color: var(--text);"></p>
         </div>
         <div>
-          <h3 class="text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--amber-muted);">Abhängigkeiten &amp; Hinweise</h3>
+          <h3 class="text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--amber-muted);" data-en="Dependencies &amp; notes">Abhängigkeiten &amp; Hinweise</h3>
           <p id="info-modal-deps" style="color: var(--muted);"></p>
         </div>
       </div>
@@ -432,7 +466,6 @@
 ├── .gitignore
 ├── README.md
 ├── Logo-01.jpeg
-├── Logo-02.jpeg
 ├── public/
 │   ├── manifest.json
 │   ├── sw.js
@@ -704,7 +737,7 @@ self.addEventListener('fetch', (event) => {
       {
         path: "src/css/tokens.css",
         category: "PWA Core",
-        desc: "CSS Design Tokens & minimalistisches 589-nm-Amber Dark-Layout (emoji-frei)",
+        desc: "CSS Design Tokens & minimalistisches 589-nm-Amber Dark-Layout",
         content: `:root {
   --bg: #0c0d10;
   --surface: #14171d;
@@ -2055,6 +2088,167 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
       }
     ];
 
+    const FILE_DESCRIPTIONS_EN = {
+      ".gitignore": "Excludes large media, AI model files, personal data and pipeline assets from Git.",
+      "README.md": "Local startup, offline service worker testing and RTX 4080 Super validation commands.",
+      "public/manifest.json": "CrowLog PWA manifest (standalone, dark #0c0d10, theme #e69d3b).",
+      "public/sw.js": "Complete offline, cache-first service worker for the app shell.",
+      "src/index.html": "Complete PWA app shell with tabs for scenes, checklists, rules, takes, QA and consent.",
+      "src/css/tokens.css": "CSS design tokens and minimalist 589 nm amber dark theme.",
+      "src/js/store.js": "Central state management using the listener/subscriber pattern.",
+      "src/js/storage.js": "100% local persistence via localStorage with an IndexedDB fallback structure.",
+      "src/js/app.js": "Main logic for take notes, the QA gate, consent management and export actions.",
+      "src/js/data/scenes.js": "Scene master data for Vienna (BUS, ALB, CAF, GRU), including track and camera requirements.",
+      "src/js/data/checklists.js": "Production checklists for pre-call/GDPR, Fuji X-Pro3, Alexa Mini grey screen and wrap/backup.",
+      "src/js/data/pipeline-rules.js": "Crow Film rules: shared 3D source, locked-off camera, Crow Sway, 589 nm single pass, Vivienne and dialogue.",
+      "src/js/utils/naming.js": "Deterministic asset filename generator: CF_<LOC>_<SCN>_<SHOT>_<TRACK>_<TOOL>_T<NN>_<YYYYMMDD>.",
+      "src/js/utils/export.js": "JSON/CSV/Markdown export, including bridge folders, routing and export targets.",
+      "src/js/utils/import.js": "Safe JSON import for saved logbook exports.",
+      "src/js/utils/qa-validator.js": "QA gate checks for dialogue face height (at least 500 px), natural mole and locked-off camera.",
+      "src/js/utils/consent-vault.js": "GDPR helper for strictly pseudonymous stand-in IDs (SI-XX).",
+      "schemas/project-export.schema.json": "JSON Schema Draft-07 for the complete PWA logbook export (additionalProperties: false).",
+      "schemas/take-log.schema.json": "JSON Schema for take records (exactly 8 fields, including notes and the asset regex).",
+      "scripts/validate_pipeline_bridge.py": "Python 3.11 validator with Markdown reports, QA checks, tag parsing and folder mismatch detection.",
+      "scripts/check_bridge_assets.py": "Pre-sync checker for empty files, temporary files, GLB/camera metadata, STMap pairs and optional MP4 checks.",
+      "scripts/setup_busstop_blockout.py": "Blender 4.5 LTS blockout with locked-off camera, measurement markers, multilayer EXR, mist depth and glass holdout mask.",
+      "docs/workflow-guide.md": "End-to-end pipeline and hardware overview (RTX 4080 Super, MacBook Pro M5 Pro, Tailscale).",
+      "docs/consent-checklist.md": "GDPR checklist template for Vienna stand-ins (never store personal data in Git).",
+      "docs/naming-convention.md": "Complete naming convention and _pipeline_bridge/ routing table.",
+      "Resolve Fusion – Crow Sway Expression": "Copy-ready Transform_CrowSway expressions (Center ±0.3%, Angle ±0.15°, fixed Size = 1.015).",
+      "_pipeline_bridge/01_locations_splats/.gitkeep": "Empty Git placeholder for Fuji RAWs, HDRIs, GLB, camera metadata, depth mist and glass holdout masks.",
+      "_pipeline_bridge/02_greyscreen_plates/.gitkeep": "Empty Git placeholder for Alexa Mini plates, lens grids, clean plates and STMap pairs.",
+      "_pipeline_bridge/03_ai_relight_comfy/.gitkeep": "Empty Git placeholder for ComfyUI, Beeble, LoRA, Kling, Seedance and voice-over assets.",
+      "_pipeline_bridge/04_resolve_finish/.gitkeep": "Empty Git placeholder for logbooks, QA reports and final Crow Sway exports.",
+      "_pipeline_bridge/setup_bridge.sh": "Creates all four _pipeline_bridge/ subfolders and their empty .gitkeep files."
+    };
+
+    const FILE_INFO_EN = {
+      ".gitignore": {
+        purpose: "Prevents large media (RAW, EXR, GLB, BLEND, MP4, WAV), AI checkpoints (.safetensors) and personal data (consent PDFs, real names) from being committed to Git.",
+        deps: "Keep this file in the repository root before the first 'git add .'. The _pipeline_bridge/ folder is ignored except for its empty .gitkeep placeholders."
+      },
+      "README.md": {
+        purpose: "Main starting point for running the offline PWA locally, hardware roles and key CLI validation commands.",
+        deps: "Requires local Python 3 (for python3 -m http.server 8080) and Python 3.11 for pipeline validation."
+      },
+      "public/manifest.json": {
+        purpose: "Defines CrowLog as an installable Progressive Web App (name, colors, start URL, standalone mode and icons).",
+        deps: "References public/icons/icon-192.png and icon-512.png; add these image files to public/icons/."
+      },
+      "public/sw.js": {
+        purpose: "Cache-first service worker that stores the complete app shell locally so the logbook works on set without an internet connection.",
+        deps: "Registered in src/index.html. Add new JS/CSS files to APP_SHELL and increment CACHE_NAME."
+      },
+      "src/index.html": {
+        purpose: "Main HTML shell of the CrowLog PWA, with export/import controls, tabs and a toast container.",
+        deps: "Loads ./css/tokens.css, ./js/app.js (as an ES module), ../public/manifest.json and ../public/sw.js. Open it through an HTTP server, not file://."
+      },
+      "src/css/tokens.css": {
+        purpose: "Central design tokens (589 nm amber, dark theme, spacing and typography) and responsive layouts for forms, tables and status badges.",
+        deps: "No external CSS frameworks required; loaded directly by src/index.html."
+      },
+      "src/js/store.js": {
+        purpose: "Central state management with a subscriber pattern for active tabs, checklist items, takes and pseudonymous consent records.",
+        deps: "Imports loadState/saveState from ./storage.js and CHECKLIST_ITEMS from ./data/checklists.js."
+      },
+      "src/js/storage.js": {
+        purpose: "Handles 100% local storage of PWA state in the browser (localStorage key: crowlog_state_v1).",
+        deps: "No backend required. Clearing browser data removes local records, so export JSON regularly."
+      },
+      "src/js/app.js": {
+        purpose: "Controls the complete PWA interface: tab rendering, take logging, QA reviews and file exports.",
+        deps: "Central hub importing store.js, all data files and all utilities."
+      },
+      "src/js/data/scenes.js": {
+        purpose: "Master data for four test and main locations in Vienna (BUS, ALB, CAF, GRU), including track and camera requirements.",
+        deps: "Used by the scenes tab in src/js/app.js."
+      },
+      "src/js/data/checklists.js": {
+        purpose: "Interactive production and wrap checklists for pre-call/GDPR, Fuji X-Pro3 scans, Alexa Mini grey screen and backup.",
+        deps: "Imported by store.js for initial state and by app.js for display."
+      },
+      "src/js/data/pipeline-rules.js": {
+        purpose: "Crow Film's fixed rules for the shared 3D source, locked-off camera and Crow Sway, 589 nm single pass, Vivienne and dialogue.",
+        deps: "Displayed in the rules tab in app.js."
+      },
+      "src/js/utils/naming.js": {
+        purpose: "Generates deterministic, unique asset filenames using the CF_<LOC>_<SCN>_<SHOT>_<TRACK>_<TOOL>_T<NN>_<YYYYMMDD> format.",
+        deps: "Aligned with the asset regex in schemas/take-log.schema.json and docs/naming-convention.md."
+      },
+      "src/js/utils/export.js": {
+        purpose: "Exports PWA data as JSON, CSV (semicolon-separated for Excel/Sheets) and Markdown, including destination routing.",
+        deps: "resolveBridgeFolder() routing matches TOOL_TO_BRIDGE_SUBFOLDER in scripts/validate_pipeline_bridge.py."
+      },
+      "src/js/utils/import.js": {
+        purpose: "Imports a saved CF_LOGBOOK_*.json export into the PWA and checks required fields.",
+        deps: "Called by the Import JSON button in src/index.html / app.js."
+      },
+      "src/js/utils/qa-validator.js": {
+        purpose: "Runs automatic in-app QA checks, including dialogue face height (at least 500 px), mole and locked-off camera rules.",
+        deps: "Checks KEY=VAL tags in the notes field (dialog=true, mole=animated, locked=false)."
+      },
+      "src/js/utils/consent-vault.js": {
+        purpose: "Ensures the PWA stores only pseudonymous stand-in IDs in the SI-01 to SI-999 format.",
+        deps: "Matches the '^SI-[0-9]{2,3}$' pattern in schemas/project-export.schema.json."
+      },
+      "schemas/project-export.schema.json": {
+        purpose: "JSON Schema Draft-07 for strict validation of the complete logbook export (additionalProperties: false).",
+        deps: "References ./take-log.schema.json in the same folder."
+      },
+      "schemas/take-log.schema.json": {
+        purpose: "Defines exactly 8 allowed fields for a take record and validates assetName with a regex.",
+        deps: "Seed, LoRA, epoch and weight are stored as KEY=VAL tags in notes to preserve this schema."
+      },
+      "scripts/validate_pipeline_bridge.py": {
+        purpose: "Validates CF_LOGBOOK_*.json files, parses KEY=VAL note tags, supports epoch/seed filters, detects folder mismatches and writes Markdown QA reports.",
+        deps: "Requires Python 3.11 (standard library only). For example, run with --write-md --strict-qa."
+      },
+      "scripts/check_bridge_assets.py": {
+        purpose: "Pre-sync file checks for empty files, temporary files, missing _cam.json files and incomplete STMap pairs.",
+        deps: "Python 3.11 standard library. Optional --check-mp4 / --require-ffprobe uses ffprobe if installed on PATH."
+      },
+      "scripts/setup_busstop_blockout.py": {
+        purpose: "Creates the Blender 4.5 LTS Busstop S01 setup: 2.39:1 resolution, mist depth pass, measurement markers, locked-off camera, glass holdout mask and _cam.json.",
+        deps: "Run inside Blender 4.5 LTS (import bpy). Writes to _pipeline_bridge/01_locations_splats/."
+      },
+      "docs/workflow-guide.md": {
+        purpose: "Concise overview of hardware roles and the five fixed Crow Film rules.",
+        deps: "Reference documentation in Markdown."
+      },
+      "docs/consent-checklist.md": {
+        purpose: "GDPR checklist for stand-in consent in Vienna.",
+        deps: "Signed originals, real names and ID documents must be kept on a separate encrypted drive, never in Git."
+      },
+      "docs/naming-convention.md": {
+        purpose: "Reference for allowed locations, tracks, tool codes and their _pipeline_bridge/ destination folders.",
+        deps: "Keep in sync with naming.js, export.js and take-log.schema.json."
+      },
+      "Resolve Fusion – Crow Sway Expression": {
+        purpose: "Ready-to-use Fusion expressions for the Transform_CrowSway node, adding subtle organic sway (no zoom) at the end of the finishing process.",
+        deps: "Enter in Center and Angle in DaVinci Resolve Fusion; keep Size fixed at 1.015."
+      },
+      "_pipeline_bridge/01_locations_splats/.gitkeep": {
+        purpose: "Keeps the empty 01_locations_splats/ folder visible in Git while large scan and 3D files remain local.",
+        deps: "Allowed by the !_pipeline_bridge/**/.gitkeep exception in .gitignore."
+      },
+      "_pipeline_bridge/02_greyscreen_plates/.gitkeep": {
+        purpose: "Empty Git placeholder for Alexa Mini plates, lens grids, clean plates and STMap pairs.",
+        deps: "Allowed by .gitignore."
+      },
+      "_pipeline_bridge/03_ai_relight_comfy/.gitkeep": {
+        purpose: "Empty Git placeholder for ComfyUI, Beeble, Kling, Seedance, LoRA and voice-over outputs.",
+        deps: "Allowed by .gitignore."
+      },
+      "_pipeline_bridge/04_resolve_finish/.gitkeep": {
+        purpose: "Empty Git placeholder for logbooks, QA reports and final Resolve exports.",
+        deps: "Allowed by .gitignore."
+      },
+      "_pipeline_bridge/setup_bridge.sh": {
+        purpose: "Shell script that creates all four _pipeline_bridge/ subfolders and their empty .gitkeep files in one command.",
+        deps: "Runs on macOS, Linux and Git Bash (set -euo pipefail)."
+      }
+    };
+
     const treeView = document.getElementById("tree-view");
     const fileList = document.getElementById("file-list");
     const searchInput = document.getElementById("search-input");
@@ -2062,6 +2256,7 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
     const toastEl = document.getElementById("toast");
     const themeBtn = document.getElementById("btn-theme");
     const infoModal = document.getElementById("info-modal");
+    let currentLanguage = document.documentElement.lang === "en" ? "en" : "de";
 
     const FILE_INFO = {
       ".gitignore": {
@@ -2196,21 +2391,71 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
     function updateThemeIcon() {
       const isDark = document.documentElement.dataset.theme === "dark";
       themeBtn.innerHTML = isDark ? SUN_ICON : MOON_ICON;
-      themeBtn.title = isDark ? "Zu Light Mode wechseln" : "Zu Dark Mode wechseln";
+      themeBtn.title = currentLanguage === "en"
+        ? (isDark ? "Switch to light mode" : "Switch to dark mode")
+        : (isDark ? "Zu Light Mode wechseln" : "Zu Dark Mode wechseln");
+      themeBtn.setAttribute("aria-label", themeBtn.title);
       const logoPath = isDark ? "Logo-01.jpeg" : "Logo-02.jpeg";
       document.getElementById("site-favicon").href = logoPath;
       document.getElementById("site-touch-icon").href = logoPath;
     }
+
+    function setSiteLanguage(language) {
+      currentLanguage = language === "en" ? "en" : "de";
+      document.documentElement.lang = currentLanguage;
+      localStorage.setItem("crowlog-language", currentLanguage);
+      document.title = currentLanguage === "en"
+        ? "CrowLog – Project Structure & Code Hub"
+        : "CrowLog – Projektstruktur & Code-Hub";
+
+      document.querySelectorAll("[data-en]").forEach((element) => {
+        if (!Object.prototype.hasOwnProperty.call(element.dataset, "deText")) {
+          element.dataset.deText = element.textContent;
+        }
+        element.textContent = currentLanguage === "en" ? element.dataset.en : element.dataset.deText;
+      });
+
+      [
+        ["placeholder", "Placeholder"],
+        ["title", "Title"],
+        ["aria-label", "AriaLabel"]
+      ].forEach(([attribute, suffix]) => {
+        document.querySelectorAll(`[data-en-${attribute}]`).forEach((element) => {
+          const englishValue = element.dataset[`en${suffix}`];
+          const germanKey = `de${suffix}`;
+          if (!Object.prototype.hasOwnProperty.call(element.dataset, germanKey)) {
+            element.dataset[germanKey] = element.getAttribute(attribute) || "";
+          }
+          element.setAttribute(attribute, currentLanguage === "en" ? englishValue : element.dataset[germanKey]);
+        });
+      });
+
+      document.getElementById("btn-language-de").classList.toggle("active", currentLanguage === "de");
+      document.getElementById("btn-language-en").classList.toggle("active", currentLanguage === "en");
+      document.getElementById("btn-language-de").setAttribute("aria-pressed", String(currentLanguage === "de"));
+      document.getElementById("btn-language-en").setAttribute("aria-pressed", String(currentLanguage === "en"));
+      updateThemeIcon();
+      renderFiles();
+    }
+
+    document.getElementById("btn-language-de").addEventListener("click", () => setSiteLanguage("de"));
+    document.getElementById("btn-language-en").addEventListener("click", () => setSiteLanguage("en"));
 
     function openInfoModal(file) {
       const info = FILE_INFO[file.path] || {
         purpose: file.desc,
         deps: "Keine speziellen Zusatzabhängigkeiten vermerkt."
       };
+      const translatedInfo = currentLanguage === "en"
+        ? (FILE_INFO_EN[file.path] || {
+          purpose: FILE_DESCRIPTIONS_EN[file.path] || file.desc,
+          deps: "No additional dependencies noted."
+        })
+        : info;
       document.getElementById("info-modal-title").textContent = file.path;
-      document.getElementById("info-modal-cat").textContent = "Kategorie: " + file.category;
-      document.getElementById("info-modal-purpose").textContent = info.purpose;
-      document.getElementById("info-modal-deps").textContent = info.deps;
+      document.getElementById("info-modal-cat").textContent = (currentLanguage === "en" ? "Category: " : "Kategorie: ") + file.category;
+      document.getElementById("info-modal-purpose").textContent = translatedInfo.purpose;
+      document.getElementById("info-modal-deps").textContent = translatedInfo.deps;
       infoModal.classList.add("open");
     }
 
@@ -2225,7 +2470,7 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
 
     let activeCategory = "All";
     treeView.textContent = TREE_TEXT;
-    updateThemeIcon();
+    setSiteLanguage(currentLanguage);
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -2243,9 +2488,9 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
       ta.select();
       try {
         document.execCommand("copy");
-        showToast("Kopiert: " + label);
+        showToast((currentLanguage === "en" ? "Copied: " : "Kopiert: ") + label);
       } catch {
-        showToast("Kopieren fehlgeschlagen");
+        showToast(currentLanguage === "en" ? "Copy failed" : "Kopieren fehlgeschlagen");
       } finally {
         ta.remove();
       }
@@ -2261,19 +2506,25 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
     function renderFiles() {
       const q = searchInput.value.trim().toLowerCase();
       fileList.innerHTML = "";
+      const getDescription = (file) => currentLanguage === "en"
+        ? FILE_DESCRIPTIONS_EN[file.path]
+        : file.desc;
       const filtered = FILES.filter((f) => {
         const catOk = activeCategory === "All" || f.category === activeCategory;
         const queryOk = !q ||
           f.path.toLowerCase().includes(q) ||
           f.desc.toLowerCase().includes(q) ||
+          getDescription(f).toLowerCase().includes(q) ||
           f.content.toLowerCase().includes(q);
         return catOk && queryOk;
       });
 
-      counterLabel.textContent = `${filtered.length} / ${FILES.length} Dateien`;
+      counterLabel.textContent = currentLanguage === "en"
+        ? `${filtered.length} / ${FILES.length} files`
+        : `${filtered.length} / ${FILES.length} Dateien`;
 
       if (!filtered.length) {
-        fileList.innerHTML = `<div class="surface-card p-6 text-sm" style="color:var(--muted);">Keine Dateien für diesen Filter gefunden.</div>`;
+        fileList.innerHTML = `<div class="surface-card p-6 text-sm" style="color:var(--muted);">${currentLanguage === "en" ? "No files found for this filter." : "Keine Dateien für diesen Filter gefunden."}</div>`;
         return;
       }
 
@@ -2291,9 +2542,9 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
           <div class="flex flex-wrap items-center gap-2">
             <code class="text-sm font-semibold break-all">${escapeHtml(file.path)}</code>
             <span class="badge-cat">${escapeHtml(file.category)}</span>
-            <button type="button" class="btn-info" title="Erklärung &amp; Abhängigkeiten anzeigen" aria-label="Info zu ${escapeHtml(file.path)}">i</button>
+            <button type="button" class="btn-info" title="${currentLanguage === "en" ? "Show purpose &amp; dependencies" : "Erklärung &amp; Abhängigkeiten anzeigen"}" aria-label="${currentLanguage === "en" ? "Info for" : "Info zu"} ${escapeHtml(file.path)}">i</button>
           </div>
-          <p class="text-xs mt-1" style="color: var(--muted);">${escapeHtml(file.desc)}</p>
+          <p class="text-xs mt-1" style="color: var(--muted);">${escapeHtml(getDescription(file))}</p>
         `;
         titleWrap.querySelector(".btn-info").addEventListener("click", () => openInfoModal(file));
 
@@ -2302,15 +2553,17 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
 
         const btnToggle = document.createElement("button");
         btnToggle.className = "btn-neutral card-action";
-        btnToggle.textContent = "Öffnen";
+        btnToggle.textContent = currentLanguage === "en" ? "Open" : "Öffnen";
         btnToggle.addEventListener("click", () => {
           card.classList.toggle("collapsed");
-          btnToggle.textContent = card.classList.contains("collapsed") ? "Öffnen" : "Einklappen";
+          btnToggle.textContent = card.classList.contains("collapsed")
+            ? (currentLanguage === "en" ? "Open" : "Öffnen")
+            : (currentLanguage === "en" ? "Collapse" : "Einklappen");
         });
 
         const btnCopy = document.createElement("button");
         btnCopy.className = "btn-amber card-action";
-        btnCopy.textContent = "Kopieren";
+        btnCopy.textContent = currentLanguage === "en" ? "Copy" : "Kopieren";
         btnCopy.addEventListener("click", () => copyText(file.content, file.path));
 
         actions.append(btnToggle, btnCopy);
@@ -2335,7 +2588,10 @@ echo "[OK] _pipeline_bridge/ inkl. aller vier .gitkeep-Dateien erstellt."`
     });
 
     searchInput.addEventListener("input", renderFiles);
-    document.getElementById("btn-copy-tree").addEventListener("click", () => copyText(TREE_TEXT, "Projektstrukturbaum"));
+    document.getElementById("btn-copy-tree").addEventListener("click", () => copyText(
+      TREE_TEXT,
+      currentLanguage === "en" ? "project structure" : "Projektstrukturbaum"
+    ));
 
     document.getElementById("btn-theme").addEventListener("click", () => {
       const html = document.documentElement;
