@@ -3,17 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    window.addEventListener("pageshow", () => window.scrollTo(0, 0));
-    const savedTheme = localStorage.getItem("crowlog-theme");
-    if (savedTheme === "light" || savedTheme === "dark") {
-      document.documentElement.dataset.theme = savedTheme;
-    }
-  </script>
   <title>CrowLog-APP Beschreibung</title>
-  <link rel="icon" type="image/jpeg" href="Logo.jpeg" />
-  <link rel="apple-touch-icon" href="Logo.jpeg" />
+  <link rel="icon" type="image/jpeg" href="logo.jpeg" />
+  <link rel="apple-touch-icon" href="logo.jpeg" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -62,19 +54,6 @@
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-    }
-
-    .description-logo,
-    #logo-fallback {
-      width: 125px;
-      height: 125px;
-    }
-    .description-logo {
-      object-fit: contain;
-      border: 0;
-      outline: 0;
-      box-shadow: none;
-      background: transparent;
     }
 
     .feature-card {
@@ -165,19 +144,22 @@
     <!-- App-Store Hero Header -->
     <header class="surface-card p-6 sm:p-8">
       <div class="flex flex-col sm:flex-row sm:items-center gap-6">
-        <img
-          src="Logo.jpeg"
-          alt="CrowLog Logo"
-          class="description-logo rounded-3xl shrink-0"
-          onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
-        />
+        <div class="w-16 h-16 rounded-2xl overflow-hidden shrink-0">
+          <img
+            id="brand-logo"
+            src="logo.jpeg"
+            alt="Crow Film Logo"
+            class="w-full h-full object-cover scale-125"
+            onerror="this.parentElement.style.display='none'; document.getElementById('logo-fallback').style.display='flex';"
+          />
+        </div>
         <div
           id="logo-fallback"
           style="display:none;"
-          class="description-logo rounded-3xl shrink-0 items-center justify-center"
+          class="w-16 h-16 rounded-2xl shrink-0 items-center justify-center"
           aria-hidden="true"
         >
-          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
             <circle cx="32" cy="32" r="24" stroke="#e69d3b" stroke-width="2.5" stroke-opacity="0.85" />
             <circle cx="32" cy="32" r="14" stroke="#c5a880" stroke-width="1.5" stroke-opacity="0.6" />
             <path d="M18 36H46M32 36V48M27 48H37" stroke="#e69d3b" stroke-width="2.5" stroke-linecap="round" />
@@ -289,14 +271,6 @@
         </dl>
       </div>
     </section>
-
-    <div class="pt-4">
-      <button id="btn-back" type="button" class="btn-amber">Zurück</button>
-    </div>
-
-    <footer class="mt-8 border-t pt-5 text-center text-sm" style="border-color: var(--border); color: var(--muted);">
-      CrowLog Projekt-Blueprint • Qtraveler5
-    </footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite">Kopiert</div>
@@ -316,16 +290,7 @@
     themeBtn.addEventListener("click", () => {
       const html = document.documentElement;
       html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
-      localStorage.setItem("crowlog-theme", html.dataset.theme);
       updateThemeIcon();
-    });
-
-    document.getElementById("btn-back").addEventListener("click", () => {
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        window.location.assign("index.html");
-      }
     });
 
     updateThemeIcon();
